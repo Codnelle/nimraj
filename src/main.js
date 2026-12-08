@@ -352,6 +352,7 @@ function venue() {
         <p class="map__note">${esc(v.weather)}</p>
       </div>
     </div>
+    <i class="nightfall" aria-hidden="true"></i>
   </section>`;
 }
 
@@ -633,6 +634,8 @@ function motion() {
       .fromTo(paper, { yPercent: 100 }, { yPercent: 0, duration: 2, ease: 'none' }, 0.3)
       .fromTo(bot, { y: () => -sheet.offsetHeight }, { y: 0, duration: 2, ease: 'none' }, 0.3);
   }
+  // night falls over the map section as the finale rises, so they meet as one colour
+  gsap.fromTo('.nightfall', { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '#fin', start: 'top bottom', end: 'top 25%', scrub: true } });
   $$('[data-up]').forEach((el) => gsap.from(el, { opacity: 0, y: 26, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   $$('.rule').forEach((r) => gsap.from($$('i', r), { scaleX: 0, duration: 1.4, ease: EXPO, scrollTrigger: { trigger: r, start: 'top 92%' } }));
   const close = $('.crest--close');
@@ -741,7 +744,7 @@ ScrollTrigger.create({
   onLeave: () => $('#bar').classList.remove('bar--night'), onEnterBack: setMood,
 });
 // the header goes to its night colours over the finale's evening sky
-ScrollTrigger.create({ trigger: '#fin', start: 'top 64px', end: 'bottom top', toggleClass: { targets: '#bar', className: 'bar--night' } });
+ScrollTrigger.create({ trigger: '#fin', start: 'top 55%', end: 'bottom top', toggleClass: { targets: '#bar', className: 'bar--night' } });
 
 // a small car drives the chosen road, airport to venue, while the map is in view
 function mapMotion() {
