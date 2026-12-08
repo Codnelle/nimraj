@@ -1,4 +1,4 @@
-// The reply card: validate, save, then show the thanks. Each reply is written as a row
+// The RSVP slate: validate, save, then show the thanks. Each reply is written as a row
 // of the guest Google Sheet (VITE_RSVP_SHEET_URL: the Apps Script web app in
 // scripts/rsvp-sheet.gs) and, if it is set up, to Supabase (public.rsvps) as well.
 // With neither, the card runs in preview mode: it validates and seals, but nothing
@@ -29,7 +29,7 @@ async function db() {
 
 export function initRsvp(form, { max = 10, onSealed = () => {} } = {}) {
   const $ = (s) => form.querySelector(s);
-  const err = $('.reply__err'), btn = $('.sealbtn'), btnText = $('.sealbtn .caps');
+  const err = $('.reply__err'), btn = $('.btn'), btnText = $('.btn span');
   const body = $('.reply__body'), done = $('.reply__done');
   const label = btnText.textContent;
   if (PREVIEW) $('.reply__preview').hidden = false;
@@ -50,15 +50,15 @@ export function initRsvp(form, { max = 10, onSealed = () => {} } = {}) {
     const food = f.food.value;
     const note = f.note.value.trim();
 
-    if (!name) return fail('Please add your name (question 1).', f.name);
+    if (!name) return fail('Please add your name.', f.name);
     if (name.length > 120) return fail('That name is a little long. 120 characters at most, please.', f.name);
-    if (!day1 && !day2) return fail('Please tick at least one day (question 2).', f.day1);
-    if (!(guests >= 1 && guests <= max)) return fail(`Please enter how many of you are coming, from 1 to ${max} (question 3).`, f.guests);
-    if (!food) return fail('Please choose a food preference (question 4).', form.querySelector('[name=food]'));
+    if (!day1 && !day2) return fail('Please choose at least one day.', f.day1);
+    if (!(guests >= 1 && guests <= max)) return fail(`Please enter how many of you are coming, from 1 to ${max}.`, f.guests);
+    if (!food) return fail('Please choose a food preference.', form.querySelector('[name=food]'));
     if (note.length > 1000) return fail('The note can be up to 1000 characters.', f.note);
 
     btn.disabled = true;
-    btnText.textContent = 'Sealing…';
+    btnText.textContent = 'Sending…';
     try {
       if (!PREVIEW) {
         const row = { name, guests, day1, day2, food, note: note || null };
@@ -76,7 +76,7 @@ export function initRsvp(form, { max = 10, onSealed = () => {} } = {}) {
       return fail('That didn’t go through. Please check your connection and try again.');
     }
 
-    btnText.textContent = 'Sealed';
+    btnText.textContent = 'Confirmed';
     $('.reply__name').textContent = name;
     body.hidden = true;
     done.hidden = false;

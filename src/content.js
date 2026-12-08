@@ -59,24 +59,23 @@ const WEDDING = {
     // Set as screenplay dialogue: the couple speaking to camera.
     cue: 'Rajat & Nimisha',
     parenthetical: '(to camera, a little nervous)',
+    // DRAFT (Dec 2026): written to fill the brief's slot; replace with the couple's own words.
     note: [
-      'TODO: A short welcome note from Rajat and Nimisha,',
-      'TODO: in their own words, two or three lines,',
-      'TODO: signed off however they like.',
+      'We’ve been rehearsing this for years, mostly by accident. Now we’d love you with us for the real thing: two slow days by the sea in Goa, with the people who made us who we are.',
+      'Come as you are, and stay for the credits.',
     ],
     countdownLabel: 'Until Take 1',
   },
 
+  // The Cast. Waiting on the couple: 15–25 photos and a few lines on how they met.
+  // Until then the frames show as empty film frames.
   story: {
     title: 'How it *started*',
-    intro: 'TODO: Two or three short lines about how Rajat and Nimisha met, in their own voice. Light and warm, never long.',
-    // Photos are placeholders from the direction imagery until real ones arrive.
+    intro: 'How Rajat and Nimisha met, told in a handful of photos. Their story is on its way to the cutting room.',
     frames: [
-      { year: 'TODO 20XX', caption: 'TODO: The first hello', img: 'wave' },
-      { year: 'TODO 20XX', caption: 'TODO: The first trip', img: 'light' },
-      { year: 'TODO 20XX', caption: 'TODO: The question', img: 'hands' },
-      { year: 'TODO 20XX', caption: 'TODO: The families meet', img: 'table' },
-      { year: '2027', caption: 'And then, Goa.', img: 'couple' },
+      { year: null, caption: null, img: null },
+      { year: null, caption: null, img: null },
+      { year: null, caption: null, img: null },
     ],
   },
 
@@ -232,12 +231,12 @@ const WEDDING = {
     name: 'Dallas Beach Resort',
     area: 'Ashvem, North Goa',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dallas+Beach+Resort+Ashvem+Goa',
-    stay: 'TODO: Hotel block details, booking code and the last date to book.',
+    stay: null, // TODO: hotel block details, booking code and the last date to book
     line: 'Two days by the sea, under the Ashvem sky',
     weather: 'Late February in Goa is dry and warm: about 32°C by day and 21°C after dark, with a sea breeze in the evening. Bring a light layer and sunscreen.',
   },
   // Road distances from OpenStreetMap routing (Dec 2026); drive times allow for
-  // ordinary traffic. The lines on the map are drawn from the same routes (src/routes.js).
+  // ordinary traffic.
   airports: [
     {
       id: 'gox',
@@ -281,6 +280,17 @@ const WEDDING = {
     wrap: 'That’s a wrap.',
     wrapSub: 'See you on set.',
   },
+
+  // Good to know. Only what is already settled; add more as the couple confirm it.
+  faq: [
+    { q: 'When should we arrive?', a: 'Check in on Friday 26 February. The first call is the Haldi at 1:00 PM by the pool, so aim to be in Goa by late morning.' },
+    { q: 'When do we leave?', a: 'Check-out is at 10:30 AM on Sunday 28 February.' },
+    { q: 'Which airport is closest?', a: 'Mopa (GOX) is about 45 minutes from the resort by car; Dabolim (GOI) is about 1½ hours. Directions from both are under Location.' },
+    { q: 'What should I wear?', a: 'Each event has its own wardrobe note on the call sheets. One rule for the Cocktail Engagement: no navy blue, please, as the couple are wearing it.' },
+    { q: 'What will the weather be like?', a: 'Late February in Goa is dry and warm: about 32°C by day and 21°C after dark, with a sea breeze in the evening. Bring a light layer and sunscreen.' },
+    { q: 'Where do we stay?', a: 'Room details are on their way. We’ll add them here as soon as they are confirmed.' },
+    { q: 'When should I reply?', a: 'By 10 January 2027, using the form on this page. It takes a minute.' },
+  ],
 
   credits: [
     { role: 'Starring', name: 'Rajat & Nimisha', big: true },
