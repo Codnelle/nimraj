@@ -600,10 +600,10 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
   .map { width: min(92vw, 1040px); grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 56px; align-items: center; }
 }
 /* ============================================================================
-   The celebrations: each one a painted room you walk into. The paintings sit
-   behind everything on a sticky stage; as each celebration reaches the middle
-   of the screen its painting slowly fades up over the last and settles in
-   (opacity and scale only). The words float on a frosted panel over it.
+   The celebrations: each one a painted scene, framed by its palace arch, with
+   the words set straight into the open sky of the painting (no box). The
+   paintings sit on a sticky stage behind everything and fade from one to the
+   next; each scene holds still while its words come in turns.
    ========================================================================== */
 .hall--fest { --wall: #F6F1EA; padding: 0 0 80px; margin-top: 30px; background: #F6F1EA; overflow-x: clip; }
 .hall--fest > :not(.sky) { position: relative; z-index: 1; }
@@ -615,21 +615,11 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .sky i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s cubic-bezier(0.45, 0, 0.2, 1); }
 .sky i.on { opacity: 1; }
 .sky img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  transform: scale(1.1); transition: transform 3.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+  transform: scale(1.08); transition: transform 3.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sky i.on img { transform: scale(1); }
-/* a soft wash over each painting so the words always read */
-.sky i::after { content: ''; position: absolute; inset: 0; }
 .sky__shell { background: var(--jali), #F6F1EA; }
-.sky__haldi img { object-position: 50% 62%; }
-.sky__sangeet img { object-position: 50% 42%; }
-.sky__wedding img { object-position: 50% 48%; }
-.sky__sundowner img { object-position: 60% 42%; }
-.sky__haldi::after { background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, #1E2218 30%, transparent)); }
-.sky__sangeet::after { background: linear-gradient(180deg, color-mix(in srgb, #16180F 10%, transparent), color-mix(in srgb, #16180F 55%, transparent)); }
-.sky__wedding::after { background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, #7A5A3D 24%, transparent)); }
-.sky__sundowner::after { background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, #7A5A3D 32%, transparent)); }
 @media (prefers-reduced-motion: reduce) { .sky i, .sky img { transition: none; } .sky img { transform: none; } }
 
 /* a day */
@@ -638,46 +628,47 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .fday__head h3 { margin: 8px 0 0; font: italic 400 clamp(36px, 10vw, 56px)/1.05 var(--serif); }
 .fday__head i { display: block; width: 9px; height: 9px; margin: 18px auto 0; border: 1px solid var(--gold); transform: rotate(45deg); }
 
-/* the lace: each celebration's words on an embroidered doily laid over its painting (src/lace.js) */
-.sc__glass { position: relative; isolation: isolate; color: var(--ink); }
-.lace { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.lace svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 26px rgba(30, 34, 24, 0.32)) drop-shadow(0 2px 3px rgba(122, 90, 61, 0.25)); }
-.lace__net { fill: color-mix(in srgb, #FBF8F2 86%, transparent); }
-.lace__net--mesh { opacity: 0.9; }
-.lace__fab { fill: #F8F4EE; }
-.lace__beads { fill: none; stroke: #FBF8F2; stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 0 5.2; }
-.lace__sh { fill: none; stroke: rgba(122, 90, 61, 0.28); stroke-width: 3.4; transform: translate(0, 1.2px); }
-.lace__cord { fill: none; stroke: #FFFDF8; stroke-width: 2.4; }
-.lace__curl { fill: none; stroke: color-mix(in srgb, #D9B68E 70%, #FFFDF8); stroke-width: 1.2; stroke-linecap: round; }
-.lace__fl circle { fill: #FFFDF8; stroke: rgba(122, 90, 61, 0.3); stroke-width: 0.5; }
+/* a scene: tall enough to hold each turn of words; the stage holds still meanwhile */
+.sc { height: calc(var(--pages) * 80svh + 60svh); color: var(--ink); text-align: center;
+  --halo: color-mix(in srgb, #FBF8F2 85%, transparent); }
+.sc__stage { position: sticky; top: 0; height: 100svh; }
+/* the open sky in the painting: the upper middle, above the figures */
+.sc__gap { position: absolute; left: 50%; top: 11svh; height: 40svh; width: min(84vw, 560px); transform: translateX(-50%); display: grid; }
+.sc__page { grid-area: 1 / 1; align-self: center; text-shadow: 0 0 18px var(--halo), 0 0 3px var(--halo); }
+/* until an event has its own scene, a soft mist keeps the words clear of the busy painting */
+.sc__gap::before { content: ''; position: absolute; inset: -14% -12%; z-index: -1; opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, #FBF8F2 94%, transparent), color-mix(in srgb, #FBF8F2 82%, transparent) 66%, transparent); }
+@media (max-aspect-ratio: 1/1) { .sc[data-tall="0"] .sc__gap::before { opacity: 1; } }
+@media (min-aspect-ratio: 1/1) { .sc[data-wide="0"] .sc__gap::before { opacity: 1; } }
 
-/* a scene: the height of the screen, the panel low on a phone and to one side on a wide screen */
-.sc { min-height: 112svh; display: grid; align-content: end; justify-items: center; width: min(92vw, 1180px); margin: 0 auto; padding: 50svh 0 8svh; text-align: center; }
-.sc__txt { width: min(100vw, 440px); min-height: calc(min(100vw, 440px) * 1.36); display: flex; flex-direction: column; justify-content: center; padding: 110px 19% 118px; }
-.sc { width: 100%; }
-.sc__when { font: 600 15px/1.3 var(--serif); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
-.sc:not([data-t]) .sc__when { font: italic 400 18px/1.3 var(--read); letter-spacing: 0; text-transform: none; }
-.sc__name { margin: 6px 0 0; font: italic 400 clamp(44px, 12.4vw, 84px)/0.94 var(--serif); letter-spacing: -0.02em; }
-.sc__kick { margin-top: 10px; font: italic 400 20px/1.45 var(--read); color: var(--ink-soft); }
-.sc__alias { margin-top: 16px; font: italic 400 clamp(30px, 8vw, 40px)/1.05 var(--serif); color: var(--gold); }
+.sc__when { font: 600 15px/1.3 var(--serif); letter-spacing: 0.16em; text-transform: uppercase; color: var(--drift); }
+.sc:not([data-t]) .sc__when { font: italic 400 19px/1.3 var(--read); letter-spacing: 0; text-transform: none; }
+.sc__name { margin: 6px 0 0; font: italic 400 clamp(56px, 16vw, 112px)/0.92 var(--serif); letter-spacing: -0.02em; }
+.sc__kick { margin-top: 12px; font: italic 400 21px/1.45 var(--read); }
+.sc__alias { margin-top: 16px; font: italic 400 clamp(30px, 8vw, 44px)/1.05 var(--serif); color: var(--drift); }
 .sc__alias .caps { display: block; margin-bottom: 6px; color: inherit; }
-.sc__venue { margin-top: 12px; font: 400 13px/1.5 var(--serif); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
-.sc__dress { margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
-.sc__dress > .caps { color: var(--gold); }
-.sc__line { margin-top: 8px; font: 400 20px/1.4 var(--read); }
-.sc__dress .sw { margin-top: 16px; justify-content: center; }
-.sc__dress .sw i { box-shadow: 0 0 0 2px color-mix(in srgb, #FBF8F2 80%, transparent), 0 0 0 3px var(--gold); }
-.sc__forbid { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 18px; font: 400 18px/1.45 var(--read); text-align: center; }
+.sc__venue { margin-top: 14px; font: 500 13px/1.5 var(--serif); letter-spacing: 0.22em; text-transform: uppercase; }
+.sc__page > .caps, .sc__then > .caps { color: var(--drift); }
+.sc__line { margin-top: 8px; font: 400 21px/1.4 var(--read); }
+.sc__page .sw { margin-top: 16px; justify-content: center; text-shadow: none; }
+.sc__page .sw li { min-width: 56px; }
+.sc__page .sw span { text-shadow: 0 0 10px var(--halo), 0 0 2px var(--halo); }
+.sc__page .sw i { box-shadow: 0 0 0 2px color-mix(in srgb, #FBF8F2 85%, transparent), 0 0 0 3px var(--gold); }
+.sc__forbid { display: flex; flex-direction: column; gap: 10px; align-items: center; font: 400 19px/1.45 var(--read); }
 .sc__forbid i { position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--gold-lt); overflow: hidden; }
 .sc__forbid i::after { content: ''; position: absolute; left: -10%; right: -10%; top: 50%; height: 1.5px; background: var(--gold-lt); transform: rotate(-45deg); }
+.sc__forbid + .sc__then { margin-top: 26px; }
 .sc__more { margin-top: 16px; font: 400 18px/1.5 var(--read); }
-.sc__more summary { cursor: pointer; list-style: none; font-style: italic; color: var(--gold); text-decoration: underline; text-decoration-thickness: 0.5px; text-underline-offset: 4px; }
+.sc__more summary { cursor: pointer; list-style: none; font-style: italic; color: var(--drift); text-decoration: underline; text-decoration-thickness: 0.5px; text-underline-offset: 4px; }
 .sc__more summary::-webkit-details-marker { display: none; }
-.sc__more p { margin-top: 10px; color: var(--ink-soft); }
+.sc__more p { margin-top: 10px; }
 .sc__now { color: color-mix(in srgb, #D9A1A6 60%, var(--drift)); }
 
+/* the night: Sangeet in shell and gold on the dark sky */
+.sc--sangeet { color: #F6F1EA; --halo: color-mix(in srgb, #16180F 80%, transparent); }
+.sc--sangeet .sc__when, .sc--sangeet .sc__alias, .sc--sangeet .sc__page > .caps, .sc--sangeet .sc__then > .caps, .sc--sangeet .sc__more summary, .sc--sangeet .hrs__it time { color: #D9B68E; }
+.sc--sangeet .sc__gap::before { background: radial-gradient(closest-side, color-mix(in srgb, #16180F 90%, transparent), color-mix(in srgb, #16180F 78%, transparent) 66%, transparent); }
 
-/* the hours between, on their own small panel */
+/* the hours */
 .hrs { width: min(90vw, 500px); margin: 10svh auto 4svh; }
 .hrs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
 .hrs__it { display: grid; grid-template-columns: 92px 1fr; column-gap: 16px; align-items: baseline; text-align: left; }
@@ -686,24 +677,31 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .hrs__it em, .hrs__it .sc__now { grid-column: 2; font: italic 400 18px/1.4 var(--read); color: var(--ink-soft); }
 .hrs__it--key b { font: italic 400 clamp(32px, 9vw, 42px)/1 var(--serif); letter-spacing: -0.005em; text-transform: none; }
 .hrs__it.is-now b { color: color-mix(in srgb, #D9A1A6 60%, var(--drift)); }
-/* the hours after a celebration close its panel */
-.sc__then { margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
-.sc__then > .caps { margin-bottom: 14px; color: var(--gold); }
+/* the hours after a celebration, its last words */
+.sc__then > .caps { margin-bottom: 14px; }
 .sc__then .hrs__list { gap: 12px; width: max-content; max-width: 100%; margin-inline: auto; }
-.sc__then .hrs__it { grid-template-columns: 84px auto; }
-.sc__then .hrs__it b { letter-spacing: 0.14em; white-space: nowrap; }
-.sc__dress .sw li { min-width: 56px; }
+.sc__then .hrs__it { grid-template-columns: 88px auto; }
+.sc__then .hrs__it time { color: var(--drift); }
+.sc__then .hrs__it b { font-size: 15px; letter-spacing: 0.16em; white-space: nowrap; }
 
-/* wide screens: the panel to one side, alternating, the painting open beside it */
+/* wide screens: the open sky is wider and sits a little higher */
+@media (min-aspect-ratio: 1/1) {
+  .sc__gap { top: 9svh; height: 36svh; width: min(64vw, 760px); }
+  .sc__name { font-size: clamp(64px, 9vw, 150px); }
+  .sc__kick, .sc__line { font-size: 23px; }
+}
 @media (min-width: 1000px) {
-  .sc { min-height: 130svh; padding: 15svh 0; align-content: center; justify-items: start; text-align: left; }
-  .sc--flip { justify-items: end; }
-  .sc { width: min(92vw, 1180px); }
-  .sc__txt { width: 600px; min-height: 800px; padding: 124px 100px 124px; text-align: center; }
-  .sc__dress .sw { gap: 16px 8px; }
-
   .hrs__list { gap: 24px; }
 }
+
+/* ?still / reduced motion: no holding; the words sit in turn over the painting, each on its mist */
+.is-still .sc { height: auto; padding: 14svh 0; }
+.is-still .sc__stage { position: static; height: auto; }
+.is-still .sc__gap { position: static; transform: none; width: min(86vw, 620px); height: auto; margin: 0 auto; gap: 8svh; }
+.is-still .sc__page { grid-area: auto; position: relative; }
+.is-still .sc__page::before { content: ''; position: absolute; inset: -12% -10%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, #FBF8F2 90%, transparent), color-mix(in srgb, #FBF8F2 72%, transparent) 62%, transparent); }
+.is-still .sc--sangeet .sc__page::before { background: radial-gradient(closest-side, color-mix(in srgb, #16180F 82%, transparent), color-mix(in srgb, #16180F 60%, transparent) 62%, transparent); }
+.is-still .sc__gap::before { display: none; }
 
 /* the toran */
 .toran { display: block; width: 100%; height: clamp(104px, 12vw, 134px); }

@@ -23,7 +23,6 @@ import { initRsvp } from './rsvp.js';
 import { jharokha, doorHead, doorFoot, toran } from './palace.js';
 import { routeMap, deckle } from './map.js';
 import { finishLoader } from './loader.js';
-import { laceUp } from './lace.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -238,23 +237,22 @@ function scene(it, n, then = []) {
   const e = EV[it.event], w = e.wardrobe;
   const alias = e.alias ? `<p class="sc__alias"><span class="caps">Theme of the night</span>${esc(e.alias)}</p>` : '';
   const forbid = w.forbid ? `<p class="sc__forbid"><i style="--c:${w.forbid.hex}"></i><span><b>Kindly, no ${esc(w.forbid.name.toLowerCase())}.</b> ${esc(w.forbid.reason)}</span></p>` : '';
-  return `<article class="sc sc--${e.id}${n % 2 ? ' sc--flip' : ''}" id="${e.id}" data-mood="${e.id}"${it.time ? ` data-t="${it.time}"` : ''} aria-label="${esc(e.name)}">
-      <p class="vh">${esc(e.art)}</p>
-      <div class="sc__txt sc__glass">
-        <p class="sc__when">${it.time ? esc(it.time) : 'Time to follow'}<span class="sc__now" hidden> · happening now</span></p>
+  // the words come in turns, each set in the open sky of the painting
+  const pages = [
+    `<p class="sc__when">${it.time ? esc(it.time) : 'Time to follow'}<span class="sc__now" hidden> · happening now</span></p>
         <h3 class="sc__name">${esc(e.name)}</h3>
         <p class="sc__kick">${esc(e.kicker)}</p>
         ${alias}
-        <p class="sc__venue">${e.venue ? esc(e.venue) : 'Venue to be confirmed'}</p>
-        <div class="sc__dress">
-          <p class="caps">Dress code</p>
-          <p class="sc__line">${esc(w.line)}</p>
-          ${swatches(w.chips)}
-          ${forbid}
-          <details class="sc__more"><summary>More on what to wear</summary><p>${esc(w.detail)}</p></details>
-        </div>
-        ${then.length ? `<div class="sc__then"><p class="caps">After</p>${hourList(then)}</div>` : ''}
-      </div>
+        <p class="sc__venue">${e.venue ? esc(e.venue) : 'Venue to be confirmed'}</p>`,
+    `<p class="caps">Dress code</p>
+        <p class="sc__line">${esc(w.line)}</p>
+        ${swatches(w.chips)}
+        <details class="sc__more"><summary>More on what to wear</summary><p>${esc(w.detail)}</p></details>`,
+  ];
+  if (forbid || then.length) pages.push(`${forbid}${then.length ? `<div class="sc__then"><p class="caps">After</p>${hourList(then)}</div>` : ''}`);
+  return `<article class="sc sc--${e.id}" id="${e.id}" data-mood="${e.id}" data-tall="${+e.stage.tall}" data-wide="${+e.stage.wide}"${it.time ? ` data-t="${it.time}"` : ''} style="--pages:${pages.length}" aria-label="${esc(e.name)}">
+      <p class="vh">${esc(e.art)}</p>
+      <div class="sc__stage"><div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
     </article>`;
 }
 
@@ -264,6 +262,15 @@ function scene(it, n, then = []) {
 const hourList = (run) => `<ol class="hrs__list">${run.map((it) => `<li class="hrs__it${it.key ? ' hrs__it--key' : ''}"${it.time ? ` data-t="${it.time}"` : ''}>
       <time>${it.time ? esc(it.time) : 'Time to follow'}</time><b>${esc(it.name)}</b>${it.note ? `<em>${esc(it.note)}</em>` : ''}<span class="sc__now" hidden>Happening now</span>
     </li>`).join('')}</ol>`;
+
+function sky(m) {
+  const st = EV[m].stage;
+  const wide = st.wide ? `<source media="(min-aspect-ratio: 1/1)" srcset="/img/fest/${m}-wide-1280.webp 1280w, /img/fest/${m}-wide-1920.webp 1920w" sizes="100vw">` : '';
+  const img = st.tall
+    ? `<img src="/img/fest/${m}-tall-1080.webp" srcset="/img/fest/${m}-tall-720.webp 720w, /img/fest/${m}-tall-1080.webp 1080w" sizes="56lvh" width="1080" height="1920"`
+    : `<img src="/img/fest/${m}-1600.webp" srcset="/img/fest/${m}-960.webp 960w, /img/fest/${m}-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 75lvh, 100vw" width="1600" height="2143"`;
+  return `<picture>${wide}${img} alt="" loading="lazy" decoding="async"></picture>`;
+}
 
 function celebrations() {
   let n = 0;
@@ -277,8 +284,8 @@ function celebrations() {
         ${out}
       </div>`;
   };
-  return `<section class="hall hall--fest" id="celebrations" aria-label="The celebrations">
-    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i ? '' : ' on'}">${i ? `<img src="/img/fest/${m}-1600.webp" srcset="/img/fest/${m}-960.webp 960w, /img/fest/${m}-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 75lvh, 100vw" width="1600" height="2143" alt="" loading="lazy" decoding="async">` : ''}</i>`).join('')}</div>
+  return `<section class="hall hall--fest${STILL ? ' is-still' : ''}" id="celebrations" aria-label="The celebrations">
+    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i ? '' : ' on'}"${i ? ` data-tall="${+EV[m].stage.tall}" data-wide="${+EV[m].stage.wide}"` : ''}>${i ? sky(m) : ''}</i>`).join('')}</div>
     ${toran()}
     <header class="thead" data-mood="shell" data-up>
       ${crest('crest--mark')}
@@ -342,7 +349,6 @@ function reply() {
 
 $('#bar').innerHTML = bar();
 $('#p').innerHTML = intro() + celebrations() + reply();
-laceUp($$('.sc__glass')); // each celebration's words on its lace
 document.documentElement.classList.add(STILL ? 'still' : 'm');
 $('#bar').classList.add('bar--film'); // the page opens on the film
 // the page's gold frame: a double rule around the screen, as on a royal document
@@ -596,10 +602,17 @@ $$('.mp [data-route], .mp [data-at]').forEach((g) => {
   if (id !== 'venue') g.addEventListener('click', () => pick(id));
 });
 function daysMotion() {
-  // each scene: its words come up on their panel, over the painting
+  // each scene holds still while its words come in turns: the name, then what
+  // to wear, then the note and the hours after; each fades up into the sky
   $$('.sc').forEach((sc) => {
-    gsap.from($('.sc__glass', sc), { y: 40, opacity: 0, duration: 1.6, ease: EXPO, scrollTrigger: { trigger: sc, start: 'top 62%' } });
-    gsap.from($('.sc__txt', sc).children, { y: 26, opacity: 0, duration: 1.2, ease: EXPO, stagger: 0.07, scrollTrigger: { trigger: sc, start: 'top 70%' } });
+    const pages = $$('.sc__page', sc);
+    gsap.set(pages, { opacity: 0, y: 26 });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: sc, start: 'top 35%', end: 'bottom bottom', scrub: 0.8 } });
+    pages.forEach((p, i) => {
+      tl.to(p, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, i * 2);
+      if (i < pages.length - 1) tl.to(p, { opacity: 0, y: -26, duration: 0.6, ease: 'power2.in' }, i * 2 + 1.5);
+    });
+    tl.to({}, { duration: 0.6 }); // the last words rest before the scene moves on
   });
   $$('.fday__head, .hrs').forEach((el) => gsap.from(el, { y: 22, opacity: 0, duration: 1.2, ease: EXPO, scrollTrigger: { trigger: el, start: 'top 86%' } }));
 }
