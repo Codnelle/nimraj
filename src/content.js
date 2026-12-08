@@ -111,8 +111,8 @@ const WEDDING = {
     },
     {
       id: 'sangeet',
-      stage: { tall: false, wide: false }, // painted scenes with an open gap for the words (public/img/fest/sangeet-tall-*, sangeet-wide-*)
-      art: 'A painted Sangeet stage at night: an emerald velvet seat under strings of fairy lights and brass lanterns, gold lamps either side, a black-and-ivory dance floor and a crescent moon over the sea',
+      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/sangeet-tall-*, sangeet-wide-*)
+      art: 'A painted Sangeet night by the sea under a carved sandstone arch strung with tiny lights: the couple dancing in navy and silver at the centre, friends around them in emerald, ruby, plum and gold, a dhol and brass lamps',
       name: 'Sangeet',
       alias: 'Razzle Dazzle',
       kicker: 'Music, dancing and a little sparkle',
