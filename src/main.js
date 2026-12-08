@@ -176,6 +176,33 @@ function bar() {
   return `<a class="bar__mark" href="#top" aria-label="Back to the start">R<i></i>N</a><a class="bar__rsvp caps" href="#rsvp">RSVP</a>`;
 }
 
+// sky lanterns that drift up behind the invitation once it is out of its envelope.
+// One drawn lantern, used at many sizes: the small ones are softer, as if further off.
+function lanterns() {
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const items = Array.from({ length: 18 }, (_, i) => {
+    const z = rnd(i, 1), w = Math.round(26 + z * 70), d = (26 - z * 10 + rnd(i, 2) * 6).toFixed(1);
+    const x = ((i * 0.618034 + rnd(i, 3) * 0.2) % 1) * 96 + 2;
+    return `<i class="lantern${z < 0.35 ? ' lantern--far' : ''}" style="--x:${x.toFixed(1)}%;--w:${w}px;--d:${d}s;--dl:-${(rnd(i, 4) * d).toFixed(1)}s;--dx:${Math.round((rnd(i, 5) - 0.5) * 120)}px;--sw:${(4 + rnd(i, 6) * 3).toFixed(1)}s;--o:${(0.55 + z * 0.45).toFixed(2)}"><svg viewBox="0 0 60 84"><use href="#lantern"/></svg></i>`;
+  }).join('');
+  return `<div class="lanterns" aria-hidden="true">
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <radialGradient id="ln-glow" cx="50%" cy="58%" r="50%"><stop offset="0" stop-color="#FFC66B" stop-opacity="0.55"/><stop offset="0.6" stop-color="#F3A43B" stop-opacity="0.16"/><stop offset="1" stop-color="#F3A43B" stop-opacity="0"/></radialGradient>
+        <radialGradient id="ln-body" cx="50%" cy="78%" r="80%"><stop offset="0" stop-color="#FFF3CC"/><stop offset="0.3" stop-color="#FCC468"/><stop offset="0.66" stop-color="#E88A3A"/><stop offset="1" stop-color="#B4532A"/></radialGradient>
+        <symbol id="lantern" viewBox="0 0 60 84">
+          <ellipse cx="30" cy="50" rx="30" ry="34" fill="url(#ln-glow)"/>
+          <path d="M11 12 Q30 1 49 12 L44.5 70 Q30 75 15.5 70 Z" fill="url(#ln-body)"/>
+          <path d="M30 5 V73 M21 9 L23 72 M39 9 L37 72" stroke="#8A3E1E" stroke-opacity="0.16" stroke-width="0.8" fill="none"/>
+          <ellipse cx="30" cy="70.5" rx="14.5" ry="2.4" fill="#8A3E1E" fill-opacity="0.55"/>
+          <ellipse cx="30" cy="74.5" rx="2.6" ry="3.6" fill="#FFF6D6"/>
+        </symbol>
+      </defs>
+    </svg>
+    ${items}
+  </div>`;
+}
+
 function intro() {
   return `<section class="intro" id="top" aria-label="The invitation">
     <div class="intro__stage">
@@ -203,6 +230,7 @@ function intro() {
         </div>
         <p class="caps film__cue">Scroll<i></i></p>
         <i class="film__paper" aria-hidden="true"></i>
+        ${lanterns()}
         <div class="mist" aria-hidden="true">
           <i class="mist__l mist--veil"></i><i class="mist__l mist--high"></i><i class="mist__l mist--low"></i><i class="mist__l mist--left"></i><i class="mist__l mist--right"></i>
         </div>
@@ -589,7 +617,10 @@ function opening() {
     .to(st, { lift: 1, duration: 0.085, ease: 'power2.inOut' }, 0.725)
     .to(st, { unfold: 0, duration: 0.055, ease: 'power1.inOut' }, 0.745)
     .to(st, { out: 1, duration: 0.055, ease: 'power1.in' }, 0.735)
-    .fromTo('.frame', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.79);
+    .fromTo('.frame', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.79)
+    // sky lanterns begin to rise behind the invitation
+    .fromTo('.lanterns', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.77);
+  ScrollTrigger.create({ trigger: '.intro', start: 'top top', end: 'bottom top', onUpdate: (s) => $('.lanterns').classList.toggle('is-on', s.progress > 0.72 && s.progress < 0.999), onLeave: () => $('.lanterns').classList.remove('is-on') });
   // sea mist rolls in around the envelope, and parts again over the paper
   Object.entries(MIST).forEach(([k, m], i) => {
     tl.fromTo(`.mist--${k}`, { ...m.from, scale: 1.25, opacity: 0 }, { xPercent: 0, yPercent: 0, scale: 1, opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.47 + i * 0.008)

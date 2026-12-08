@@ -930,3 +930,25 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .hall--map::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; z-index: 2;
   background: linear-gradient(color-mix(in srgb, #1E2238 0%, transparent), color-mix(in srgb, #1E2238 22%, transparent) 35%, color-mix(in srgb, #1E2238 65%, transparent) 70%, #1E2238); }
 .nightfall { position: absolute; inset: 0; z-index: 3; background: #1E2238; opacity: 0; pointer-events: none; }
+
+
+/* ---------- sky lanterns behind the invitation ---------------------------------------
+   Each rises from below the screen to above it, drifting a little sideways, and sways
+   on its own beat. They only move while the invitation is on screen. */
+.lanterns { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; }
+.lantern { position: absolute; left: var(--x); bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2);
+  opacity: 0; will-change: transform, opacity;
+  animation: lantern-rise var(--d) linear var(--dl) infinite paused; }
+.lantern svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 0;
+  animation: lantern-sway var(--sw) ease-in-out var(--dl) infinite alternate paused; }
+.lantern--far svg { filter: blur(0.8px); }
+.lanterns.is-on .lantern, .lanterns.is-on .lantern svg { animation-play-state: running; }
+@keyframes lantern-rise {
+  0% { transform: translate3d(0, 110%, 0); opacity: 0; }
+  8% { opacity: var(--o); }
+  80% { opacity: var(--o); }
+  100% { transform: translate3d(var(--dx), calc(-100svh - 120%), 0); opacity: 0; }
+}
+@keyframes lantern-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (max-width: 599px) { .lantern:nth-child(n + 13) { display: none; } }
+.still .lanterns { display: none; }
