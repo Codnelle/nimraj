@@ -242,7 +242,7 @@ function scene(it, n, then = []) {
   const forbid = w && w.forbid ? `<p class="sc__forbid"><i style="--c:${w.forbid.hex}"></i><span><b>Kindly, no ${esc(w.forbid.name.toLowerCase())}.</b> ${esc(w.forbid.reason)}</span></p>` : '';
   // the words come in turns, each set in the open sky of the painting
   const pages = [
-    `<p class="sc__when">${it.time ? esc(it.time) : 'Time to follow'}<span class="sc__now" hidden> · happening now</span></p>
+    `<p class="sc__when">${it.time ? esc(it.time) + (it.until ? ` – ${esc(it.until)}` : '') : 'Time to follow'}<span class="sc__now" hidden> · happening now</span></p>
         <h3 class="sc__name">${esc(e.name)}</h3>
         <p class="sc__kick">${esc(e.kicker)}</p>
         ${alias}
@@ -263,7 +263,7 @@ function scene(it, n, then = []) {
 // the hours: a quiet run of times. Before a day's first celebration they stand on
 // the paper; after one, they close that celebration's panel ("After").
 const hourList = (run) => `<ol class="hrs__list">${run.map((it) => `<li class="hrs__it${it.key ? ' hrs__it--key' : ''}"${it.time ? ` data-t="${it.time}"` : ''}>
-      <time>${it.time ? esc(it.time) : 'Time to follow'}</time><b>${esc(it.name)}</b>${it.note ? `<em>${esc(it.note)}</em>` : ''}<span class="sc__now" hidden>Happening now</span>
+      <time>${it.time ? esc(it.time) : 'Time to follow'}</time><b>${esc(it.name)}</b>${it.note || it.until ? `<em>${esc(it.note || `Until ${it.until}`)}</em>` : ''}<span class="sc__now" hidden>Happening now</span>
     </li>`).join('')}</ol>`;
 
 function sky(ev) {
@@ -283,19 +283,21 @@ function dayOpening(d, first, lead, mood) {
   pages.push(`<p class="caps">${esc(d.n)}</p><h3 class="fday__date">${esc(d.date)}</h3><i class="fday__dot" aria-hidden="true"></i>`);
   if (lead.length) pages.push(`<div class="hrs">${hourList(lead)}</div>`);
   const e = PAINT(mood);
-  return `<header class="sc sc--open sc--${mood}" data-mood="${mood}" data-tall="${+e.stage.tall}" data-wide="${+e.stage.wide}" style="--pages:${pages.length}">
+  return `<header class="sc sc--open sc--${mood}" id="day-${d.iso}" data-mood="${mood}" data-tall="${+e.stage.tall}" data-wide="${+e.stage.wide}" style="--pages:${pages.length}">
       <div class="sc__stage"><div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
     </header>`;
 }
 
 function celebrations() {
-  let n = 0;
+  let n = 0, last = W.days[0].items.find((it) => it.event).event;
   const day = (d, i) => {
     // group the day: hours before the first celebration, then each celebration with the hours after it
     const lead = [], evs = [];
     d.items.forEach((it) => { if (it.event) evs.push({ it, then: [] }); else (evs.length ? evs[evs.length - 1].then : lead).push(it); });
+    const mood = evs.length ? evs[0].it.event : last;
+    if (evs.length) last = evs[evs.length - 1].it.event;
     return `<div class="fday" data-iso="${d.iso}">
-        ${dayOpening(d, i === 0, lead, evs[0].it.event)}
+        ${dayOpening(d, i === 0, lead, mood)}
         ${evs.map((x) => scene(x.it, n++, x.then)).join('')}
       </div>`;
   };
@@ -303,6 +305,23 @@ function celebrations() {
     <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i === 1 ? ' on' : ''}">${i ? sky(m) : ''}</i>`).join('')}</div>
     ${W.days.map(day).join('')}
   </section>`;
+}
+
+// the weekend at a glance, down the left: each hour points at the part of the page it
+// is shown in (a day's opening, or the celebration it follows)
+function rail() {
+  const rows = W.days.map((d) => {
+    let sec = `day-${d.iso}`;
+    const items = d.items.map((it) => {
+      if (it.event) sec = it.event;
+      return `<li class="rail__it${it.event ? ' rail__it--key' : ''}" data-sec="${sec}"><a href="#${sec}"><time>${it.time ? esc(it.time) : 'TBC'}</time><span>${esc(it.name)}</span></a></li>`;
+    }).join('');
+    return `<li class="rail__day" data-sec="day-${d.iso}" data-short="${esc(d.short)}"><a href="#day-${d.iso}">${esc(d.n)} · ${esc(d.short)}</a></li>${items}`;
+  }).join('');
+  return `<nav class="rail" aria-label="The weekend at a glance">
+    <button class="rail__now" type="button" aria-expanded="false"><span class="rail__now-d"></span><b class="rail__now-t"></b><i aria-hidden="true"></i></button>
+    <ol class="rail__list">${rows}</ol>
+  </nav>`;
 }
 
 function venue() {
@@ -357,6 +376,7 @@ function reply() {
 
 $('#bar').innerHTML = bar();
 $('#p').innerHTML = intro() + celebrations() + reply();
+document.body.insertAdjacentHTML('beforeend', rail());
 document.documentElement.classList.add(STILL ? 'still' : 'm');
 $('#bar').classList.add('bar--film'); // the page opens on the film
 // the page's gold frame: a double rule around the screen, as on a royal document
@@ -644,18 +664,48 @@ function daysMotion() {
   });
 }
 
+// the timeline: light the part you are on, dim what is past; on phones its tag shows
+// where you are and opens the whole list
+const RAIL = $('.rail'), RAIL_ITEMS = $$('.rail [data-sec]');
+let railOn = '';
+function railMark(id) {
+  if (!id || id === railOn) return;
+  railOn = id;
+  const first = RAIL_ITEMS.findIndex((li) => li.dataset.sec === id);
+  RAIL_ITEMS.forEach((li, i) => {
+    li.classList.toggle('is-on', li.dataset.sec === id);
+    li.classList.toggle('is-past', i < first);
+  });
+  const it = RAIL_ITEMS.find((li) => li.dataset.sec === id && li.classList.contains('rail__it')) || RAIL_ITEMS[first];
+  let dayLi = RAIL_ITEMS[first];
+  for (let i = first; i >= 0; i--) if (RAIL_ITEMS[i].classList.contains('rail__day')) { dayLi = RAIL_ITEMS[i]; break; }
+  $('.rail__now-d', RAIL).textContent = dayLi.dataset.short;
+  $('.rail__now-t', RAIL).textContent = it.classList.contains('rail__it') ? `${$('time', it).textContent}  ${$('span', it).textContent}` : 'The day ahead';
+}
+const railBtn = $('.rail__now', RAIL);
+const railOpen = (open) => { RAIL.classList.toggle('is-open', open); railBtn.setAttribute('aria-expanded', String(open)); };
+railBtn.addEventListener('click', () => railOpen(!RAIL.classList.contains('is-open')));
+$$('.rail a', RAIL).forEach((a) => a.addEventListener('click', () => railOpen(false)));
+ScrollTrigger.create({
+  trigger: '#celebrations', start: 'top 45%', end: 'bottom 55%',
+  onToggle: (st) => { RAIL.classList.toggle('is-live', st.isActive); if (!st.isActive) railOpen(false); },
+});
+
 // the painting behind follows whichever part has most recently crossed the middle
 // of the screen (worked out from where things are, so a jump lands on the right one)
 const MOODED = $$('#celebrations [data-mood]');
 let mood = 'shell';
 function setMood() {
   const mid = innerHeight * 0.55;
-  let m = MOODED[0].dataset.mood;
-  for (const el of MOODED) { if (el.getBoundingClientRect().top <= mid) m = el.dataset.mood; else break; }
+  let cur = MOODED[0];
+  for (const el of MOODED) { if (el.getBoundingClientRect().top <= mid) cur = el; else break; }
+  railMark(cur.id);
+  const m = cur.dataset.mood;
   if (m === mood) return;
   mood = m;
   $$('.sky i').forEach((i) => i.classList.toggle('on', i.classList.contains(`sky__${m}`)));
   $('#bar').classList.toggle('bar--night', m === 'sangeet');
+  RAIL.classList.toggle('rail--night', m === 'sangeet');
 }
 ScrollTrigger.create({
   trigger: '#celebrations', start: 'top bottom', end: 'bottom top', onUpdate: setMood, onRefresh: setMood,

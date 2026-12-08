@@ -90,16 +90,15 @@ const WEDDING = {
       stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/haldi-tall-*, haldi-wide-*)
       art: 'A painted Haldi setting by the sea: carved pale-blue arches hung with marigold strings, blue-and-white urns of marigolds and brass bowls of turmeric on a carpet of petals',
       name: 'Haldi',
-      kicker: 'Turmeric, marigolds and a lot of laughing',
-      day: 1, // TODO confirm
+      kicker: 'A tropical poolside garden Haldi',
+      day: 1,
       date: 'Fri 26 Feb 2027',
-      callTime: null, // e.g. '10:00 AM'
-      venue: null, // e.g. 'The Lawn, [Venue]'
+      venue: 'Poolside',
       grade: 'haldi',
       img: 'hands',
       wardrobe: {
-        line: 'Tropical and bright. Prints are welcome.',
-        detail: 'Florals, leaves, anything sunny. Wear something you won’t mind getting a little turmeric on.',
+        line: 'Tropical western resort wear.',
+        detail: 'Sundresses, linen shirts, florals and bright prints: light, easy clothes for an afternoon by the pool. Wear something you won’t mind getting a little turmeric on.',
         chips: [
           { name: 'Marigold', hex: '#E9A93A' },
           { name: 'Leaf', hex: '#6E8B4E' },
@@ -113,18 +112,17 @@ const WEDDING = {
       id: 'sangeet',
       stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/sangeet-tall-*, sangeet-wide-*)
       art: 'A painted Sangeet night by the sea under a carved sandstone arch strung with tiny lights: the couple dancing in navy and silver at the centre, friends around them in emerald, ruby, plum and gold, a dhol and brass lamps',
-      name: 'Sangeet',
-      alias: 'Razzle Dazzle',
-      kicker: 'Music, dancing and a little sparkle',
-      day: 1, // TODO confirm
+      name: 'Cocktail Engagement',
+      alias: 'Filmy Razzle Dazzle',
+      kicker: 'Cocktails, music and a night at the movies',
+      day: 1,
       date: 'Fri 26 Feb 2027',
-      callTime: null,
-      venue: null,
+      venue: 'Banquet Hall',
       grade: 'jewel',
       img: null,
       wardrobe: {
-        line: 'Dark jewel tones with shimmer.',
-        detail: 'Sequins, metallics, a bit of sparkle. Emerald, ruby, plum, gold, silver, black.',
+        line: 'Red carpet glam.',
+        detail: 'Dress like it’s a film premiere: gowns, sequins, sharp suits and tuxedos. Jewel tones, metallics and black all shine.',
         forbid: { name: 'Navy blue', hex: '#1F2A44', reason: 'The couple is wearing navy. Please choose any other colour.' },
         chips: [
           { name: 'Emerald', hex: '#1F5A45' },
@@ -137,44 +135,19 @@ const WEDDING = {
       },
     },
     {
-      id: 'sundowner',
-      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/sundowner-tall-*, sundowner-wide-*)
-      art: 'A painted sundowner on the sand under a carved golden arch strung with bulbs: guests in soft pastels with drinks around a candlelit table of roses, the sun setting into the sea',
-      name: 'Sundowner',
-      kicker: 'Drinks on the sand as the light goes gold',
-      day: 2, // TODO confirm
-      date: 'Sat 27 Feb 2027',
-      callTime: null,
-      venue: null,
-      grade: 'pastel-warm',
-      img: 'table',
-      wardrobe: {
-        line: 'Soft pastels in plain fabrics.',
-        detail: 'No patterns and no prints, please. One soft colour, head to toe, is perfect.',
-        chips: [
-          { name: 'Blush', hex: '#E8C3C1' },
-          { name: 'Butter', hex: '#EFDFA6' },
-          { name: 'Peach', hex: '#EEC3A4' },
-          { name: 'Mint', hex: '#C6DCC8' },
-          { name: 'Lilac', hex: '#D3C6DE' },
-        ],
-      },
-    },
-    {
       id: 'wedding',
       stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/wedding-tall-*, wedding-wide-*)
       art: 'A painted wedding by the sea under a blush sandstone arch draped in chiffon: the couple hand in hand beneath a canopy of white roses and jasmine, guests in soft pastels either side',
       name: 'The Wedding',
-      kicker: 'Vows by the sea',
-      day: 2, // TODO confirm
+      kicker: 'A sundowner wedding by the sea',
+      day: 2,
       date: 'Sat 27 Feb 2027',
-      callTime: '3:00 PM',
-      venue: null,
+      venue: 'Beach lawn',
       grade: 'pastel-cool',
       img: 'mandap',
       wardrobe: {
-        line: 'Soft pastels in plain fabrics.',
-        detail: 'No patterns and no prints, please. Light, breathable fabrics are kindest in the afternoon sun.',
+        line: 'Pastel elegance.',
+        detail: 'Soft pastels in plain, flowing fabrics; no loud prints, please. Light, breathable fabrics are kindest on the beach lawn in the afternoon sun.',
         chips: [
           { name: 'Ivory', hex: '#F1EBDD' },
           { name: 'Sage', hex: '#C4CFB8' },
@@ -192,7 +165,6 @@ const WEDDING = {
       kicker: 'The groom arrives, with the dhol',
       day: 2,
       date: 'Sat 27 Feb 2027',
-      callTime: '1:00 PM',
       venue: null,
       wardrobe: null,
     },
@@ -204,40 +176,51 @@ const WEDDING = {
       kicker: 'Tea and something sweet after the vows',
       day: 2,
       date: 'Sat 27 Feb 2027',
-      callTime: '6:00 PM',
       venue: null,
       wardrobe: null,
     },
   ],
 
   /* --------------------------------------------------------------------------
-     The order of the days (the timeline). time: null renders "time to follow".
-     Day two is from the couple's own schedule (27 Feb 2027).
-     TODO: day one's times; where the Sundowner sits on day two.
+     The order of the days (the timeline). time: null renders "time to follow";
+     until: an end time. Event times and venues are the couple's (Dec 2026); the
+     smaller hours on day two are from their Canva schedule.
+     TODO: meals and smaller functions on day one; confirm high tea at 6:00 PM
+     (the wedding now runs to 7:00 PM).
   -------------------------------------------------------------------------- */
   days: [
     {
       n: 'Day one',
+      short: 'Fri 26',
       date: 'Friday 26 February',
       iso: '2027-02-26',
       items: [
-        { time: null, name: 'Haldi', event: 'haldi', key: true },
-        { time: null, name: 'Sangeet', event: 'sangeet', key: true },
+        { time: '1:00 PM', until: '4:00 PM', name: 'Haldi', event: 'haldi', key: true },
+        { time: '7:30 PM', until: '1:00 AM', name: 'Cocktail Engagement', event: 'sangeet', key: true },
       ],
     },
     {
       n: 'Day two',
+      short: 'Sat 27',
       date: 'Saturday 27 February',
       iso: '2027-02-27',
       items: [
         { time: '8:00 AM', name: 'Breakfast' },
         { time: '12:00 PM', name: 'Lunch' },
         { time: '1:00 PM', name: 'Baarat', event: 'baarat', key: true },
-        { time: '3:00 PM', name: 'Wedding ceremony', event: 'wedding', key: true },
+        { time: '3:30 PM', until: '7:00 PM', name: 'The Wedding', event: 'wedding', key: true },
         { time: '6:00 PM', name: 'High tea', event: 'hightea', key: true },
-        { time: null, name: 'Sundowner', event: 'sundowner' }, // TODO: confirm when (and whether) it runs on day two
-        { time: '7:30 PM', name: 'Meet & greet' },
+        { time: '7:30 PM', until: '10:30 PM', name: 'Meet & greet' },
         { time: '9:30 PM', name: 'Dinner' },
+      ],
+    },
+    {
+      n: 'Day three',
+      short: 'Sun 28',
+      date: 'Sunday 28 February',
+      iso: '2027-02-28',
+      items: [
+        { time: '10:30 AM', name: 'Check-out', note: 'Safe travels home' },
       ],
     },
   ],
@@ -282,11 +265,11 @@ const WEDDING = {
   -------------------------------------------------------------------------- */
   rsvp: {
     title: 'Confirm your *call time*',
-    deadline: null, // TODO: e.g. '15 January 2027'
+    deadline: '10 January 2027',
     maxGuests: 10,
     days: [
-      { key: 'day1', label: 'Day 01', date: 'Fri 26', day: 'Friday 26 Feb', what: 'Haldi & Sangeet' },
-      { key: 'day2', label: 'Day 02', date: 'Sat 27', day: 'Saturday 27 Feb', what: 'Baarat, wedding & sundowner' },
+      { key: 'day1', label: 'Day 01', date: 'Fri 26', day: 'Friday 26 Feb', what: 'Haldi & cocktail engagement' },
+      { key: 'day2', label: 'Day 02', date: 'Sat 27', day: 'Saturday 27 Feb', what: 'Baarat, wedding & evening' },
     ],
     food: [
       { value: 'vegetarian', label: 'Vegetarian' },
