@@ -87,7 +87,7 @@ const WEDDING = {
   events: [
     {
       id: 'haldi',
-      stage: { tall: false, wide: true }, // painted scenes with an open gap for the words (public/img/fest/haldi-tall-*, haldi-wide-*)
+      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/haldi-tall-*, haldi-wide-*)
       art: 'A painted Haldi setting by the sea: carved pale-blue arches hung with marigold strings, blue-and-white urns of marigolds and brass bowls of turmeric on a carpet of petals',
       name: 'Haldi',
       kicker: 'Turmeric, marigolds and a lot of laughing',
@@ -138,8 +138,8 @@ const WEDDING = {
     },
     {
       id: 'sundowner',
-      stage: { tall: false, wide: false }, // painted scenes with an open gap for the words (public/img/fest/sundowner-tall-*, sundowner-wide-*)
-      art: 'A painted sundowner on the beach: a long candlelit table with roses and rattan stools curving along the sand, string lights overhead and the sun setting into the sea',
+      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/sundowner-tall-*, sundowner-wide-*)
+      art: 'A painted sundowner on the sand under a carved golden arch strung with bulbs: guests in soft pastels with drinks around a candlelit table of roses, the sun setting into the sea',
       name: 'Sundowner',
       kicker: 'Drinks on the sand as the light goes gold',
       day: 2, // TODO confirm
@@ -162,8 +162,8 @@ const WEDDING = {
     },
     {
       id: 'wedding',
-      stage: { tall: false, wide: false }, // painted scenes with an open gap for the words (public/img/fest/wedding-tall-*, wedding-wide-*)
-      art: 'A painted mandap on the beach: ivory pillars draped in blush and aqua, garlands of white flowers, a brass fire bowl and a petal-strewn aisle facing the sea',
+      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/wedding-tall-*, wedding-wide-*)
+      art: 'A painted wedding by the sea under a blush sandstone arch draped in chiffon: the couple hand in hand beneath a canopy of white roses and jasmine, guests in soft pastels either side',
       name: 'The Wedding',
       kicker: 'Vows by the sea',
       day: 2, // TODO confirm

@@ -769,3 +769,4 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .table--close { background: var(--jali), color-mix(in srgb, #23697C 16%, #F6F1EA); padding-top: 40px; }
 .table--close .close { margin-top: 0; }
 .hall--map { padding-bottom: 40px; }
+.sc .thead__t em { color: #5A3E27; opacity: 1; }
