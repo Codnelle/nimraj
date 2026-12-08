@@ -360,11 +360,15 @@ function rail() {
   }).join('');
   const keys = W.days.flatMap((d) => d.items.filter((it) => it.event && RAIL_ICON[it.event]))
     .map((it) => `<span class="rail__ic" data-key="${it.event}" title="${esc(it.name)}">${railIcon(it.event)}</span>`).join('');
+  // a jharokha in gold: a finial on the arch, a lotus at the head, a diamond to close
+  const finial = '<svg class="rail__finial" viewBox="0 0 16 20" aria-hidden="true"><circle cx="8" cy="2.6" r="1.7"/><path d="M8 4.3v2.4"/><path d="M8 6.7 11 10.2 8 13.7 5 10.2z"/><path d="M8 13.7v5"/></svg>';
+  const lotus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c2.1 2.6 2.1 6.3 0 9.5-2.1-3.2-2.1-6.9 0-9.5z"/><path d="M12 13c-1.4-3-4.6-4.7-7.8-4.4.3 3.4 3.7 5.4 7.8 4.4z"/><path d="M12 13c1.4-3 4.6-4.7 7.8-4.4-.3 3.4-3.7 5.4-7.8 4.4z"/><path d="M5.5 16.5h13"/><path d="M8.5 19.5h7"/></svg>';
   return `<nav class="rail" aria-label="The weekend at a glance">
     <div class="rail__wrap">
-      <button class="rail__pill" type="button" aria-expanded="false" aria-label="Show the whole weekend"><span class="rail__ic rail__mark" aria-hidden="true">&#10022;</span>${keys}</button>
+      <button class="rail__pill" type="button" aria-expanded="false" aria-label="Show the whole weekend">${finial}<span class="rail__ic rail__mark" aria-hidden="true">${lotus}</span>${keys}<i class="rail__gem" aria-hidden="true"></i></button>
       <div class="rail__panel">
-        <p class="rail__head"><span class="rail__ic rail__mark" aria-hidden="true">&#10022;</span><span class="rail__lb">The weekend</span></p>
+        ${finial}<i class="rail__gem rail__gem--l" aria-hidden="true"></i><i class="rail__gem rail__gem--r" aria-hidden="true"></i>
+        <p class="rail__head"><span class="rail__mark" aria-hidden="true">${lotus}</span><span class="rail__lb">The Weekend</span><span class="rail__rule" aria-hidden="true"><i></i></span></p>
         <ol class="rail__list">${rows}</ol>
       </div>
     </div>
@@ -791,6 +795,12 @@ function setMood() {
 ScrollTrigger.create({
   trigger: '#celebrations', start: 'top bottom', end: 'bottom top', onUpdate: setMood, onRefresh: setMood,
   onLeave: () => $('#bar').classList.remove('bar--night'), onEnterBack: setMood,
+});
+// the rail bows out as the last day ends, so it never follows into the reply
+ScrollTrigger.create({
+  trigger: '#celebrations', start: 'bottom 85%',
+  onEnter: () => { railOpen(false); RAIL.classList.add('rail--gone'); },
+  onLeaveBack: () => RAIL.classList.remove('rail--gone'),
 });
 // the header goes to its night colours over the finale's evening sky
 ScrollTrigger.create({ trigger: '#fin', start: 'top 55%', end: 'bottom top', toggleClass: { targets: '#bar', className: 'bar--night' } });
