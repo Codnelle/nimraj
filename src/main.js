@@ -145,17 +145,20 @@ function replyCard() {
   return roll('rl', `
     <form class="reply" id="rsvp" novalidate>
     <div class="reply__body">
-    <p class="caps">The favour of a reply is requested</p>
-    <p class="reply__by">by ${R.deadline ? esc(R.deadline) : '<em>a date to be confirmed</em>'}</p>
-    <label class="line"><span class="line__m">M</span><input name="name" autocomplete="name" aria-label="Your name" maxlength="120"></label>
-    <fieldset class="reply__days"><legend class="caps">Will attend</legend>
-      ${R.days.map((d) => `<label class="tick"><input type="checkbox" name="${d.key}"><i></i><span>${d.key === 'day1' ? 'Friday 26' : 'Saturday 27'}</span></label>`).join('')}
+    <h3 class="reply__title">Will you join us?</h3>
+    <p class="reply__how">Answer the questions below, then tap <b>Send my reply</b> at the bottom. It takes a minute.${R.deadline ? ` Please reply by ${esc(R.deadline)}.` : ''}</p>
+    <label class="q" for="rs-name"><span class="q__n">1</span>Your name</label>
+    <label class="line"><input id="rs-name" name="name" autocomplete="name" maxlength="120" placeholder="Your full name"></label>
+    <fieldset class="reply__days"><legend class="q"><span class="q__n">2</span>Which days can you come? <em>Tick all that apply</em></legend>
+      ${R.days.map((d) => `<label class="tick tick--day"><input type="checkbox" name="${d.key}"><i></i><span>${esc(d.day)}<small>${esc(d.what)}</small></span></label>`).join('')}
     </fieldset>
-    <label class="line line--n"><input name="guests" inputmode="numeric" pattern="[0-9]*" value="1" maxlength="2" aria-label="Number attending"><span>attending, including you</span></label>
-    <fieldset class="reply__food"><legend class="caps">Dining</legend>
+    <label class="q" for="rs-n"><span class="q__n">3</span>How many of you are coming?</label>
+    <label class="line line--n"><input id="rs-n" name="guests" inputmode="numeric" pattern="[0-9]*" value="1" maxlength="2"><span>people, including you</span></label>
+    <fieldset class="reply__food"><legend class="q"><span class="q__n">4</span>Food preference</legend>
       ${R.food.map((o) => `<label class="tick tick--round"><input type="radio" name="food" value="${esc(o.value)}"><i></i><span>${esc(o.label)}</span></label>`).join('')}
     </fieldset>
-    <label class="line line--note"><input name="note" maxlength="1000" aria-label="A note for the couple" placeholder="A note for the couple"></label>
+    <label class="q" for="rs-note"><span class="q__n">5</span>A note for the couple <em>Optional</em></label>
+    <label class="line line--note"><input id="rs-note" name="note" maxlength="1000" placeholder="Write a message, if you like"></label>
     </div>
     <div class="reply__done" hidden tabindex="-1">
       <p class="caps">Received, with thanks</p>
@@ -163,14 +166,14 @@ function replyCard() {
       <p class="reply__sub">We look forward to celebrating with you by the sea.</p>
     </div>
     <p class="reply__err" role="alert" aria-live="assertive"></p>
-    <button class="sealbtn" type="submit"><span class="sealbtn__wax">${seal('sb')}</span><span class="caps">Seal &amp; send</span></button>
+    <button class="sealbtn" type="submit"><span class="sealbtn__wax">${seal('sb')}</span><span class="caps">Send my reply</span></button>
     <p class="reply__preview" hidden>Preview: replies are not saved yet.</p>
     </form>`);
 }
 
 /* ---------- page ---------------------------------------------------------- */
 function bar() {
-  return `<a class="bar__mark" href="#top" aria-label="Back to the start">R<i></i>N</a><a class="bar__rsvp caps" href="#rsvp">Reply</a>`;
+  return `<a class="bar__mark" href="#top" aria-label="Back to the start">R<i></i>N</a><a class="bar__rsvp caps" href="#rsvp">RSVP</a>`;
 }
 
 function intro() {
@@ -335,7 +338,7 @@ function venue() {
 function reply() {
   return `<section class="hall hall--reply" aria-label="Reply">
     <header class="thead" data-up>
-      <p class="caps">Kindly reply</p>
+      <p class="caps">RSVP</p>
       ${rule('rule--light')}
     </header>
     ${sides('reply', 'reply')}

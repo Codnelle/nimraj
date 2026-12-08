@@ -38,11 +38,11 @@ export function initRsvp(form, { max = 10, onSealed = () => {} } = {}) {
     const food = f.food.value;
     const note = f.note.value.trim();
 
-    if (!name) return fail('Please add your name, as it appears on the invitation.', f.name);
+    if (!name) return fail('Please add your name (question 1).', f.name);
     if (name.length > 120) return fail('That name is a little long. 120 characters at most, please.', f.name);
-    if (!day1 && !day2) return fail('Please choose at least one day, so we know when to expect you.', f.day1);
-    if (!(guests >= 1 && guests <= max)) return fail(`The number attending should be between 1 and ${max}.`, f.guests);
-    if (!food) return fail('Please choose a dining preference.', form.querySelector('[name=food]'));
+    if (!day1 && !day2) return fail('Please tick at least one day (question 2).', f.day1);
+    if (!(guests >= 1 && guests <= max)) return fail(`Please enter how many of you are coming, from 1 to ${max} (question 3).`, f.guests);
+    if (!food) return fail('Please choose a food preference (question 4).', form.querySelector('[name=food]'));
     if (note.length > 1000) return fail('The note can be up to 1000 characters.', f.note);
 
     btn.disabled = true;

@@ -285,8 +285,8 @@ const WEDDING = {
     deadline: null, // TODO: e.g. '15 January 2027'
     maxGuests: 10,
     days: [
-      { key: 'day1', label: 'Day 01', date: 'Fri 26' },
-      { key: 'day2', label: 'Day 02', date: 'Sat 27' },
+      { key: 'day1', label: 'Day 01', date: 'Fri 26', day: 'Friday 26 Feb', what: 'Haldi & Sangeet' },
+      { key: 'day2', label: 'Day 02', date: 'Sat 27', day: 'Saturday 27 Feb', what: 'Baarat, wedding & sundowner' },
     ],
     food: [
       { value: 'vegetarian', label: 'Vegetarian' },
