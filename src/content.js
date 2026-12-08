@@ -16,7 +16,7 @@ const WEDDING = {
     month: 'February 2027',
   },
   // Take 1 = the first call time. Countdown runs to this.
-  take1: '2027-02-26T10:00:00+05:30',
+  take1: '2027-02-26T13:00:00+05:30', // the Haldi, 1 PM in Goa
 
   // Whole page plays as a 4-minute reel at 24fps.
   runtime: { fps: 24, seconds: 240 },
@@ -233,6 +233,7 @@ const WEDDING = {
     area: 'Ashvem, North Goa',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dallas+Beach+Resort+Ashvem+Goa',
     stay: 'TODO: Hotel block details, booking code and the last date to book.',
+    line: 'Two days by the sea, under the Ashvem sky',
     weather: 'Late February in Goa is dry and warm: about 32°C by day and 21°C after dark, with a sea breeze in the evening. Bring a light layer and sunscreen.',
   },
   // Road distances from OpenStreetMap routing (Dec 2026); drive times allow for

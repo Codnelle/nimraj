@@ -365,12 +365,21 @@ function reply() {
     ${replyCard()}
   </section>
   ${venue()}
-  <section class="table table--close" aria-label="With love">
-    <footer class="close" data-up>
-      <div class="close__win">${jharokha('w-close')}${crest('crest--close')}</div>
-      <p class="caps close__fam">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families</p>
-      <p class="close__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
-      <p class="caps">Goa · February MMXXVII</p>
+  <section class="fin" id="fin" aria-label="With love">
+    <picture class="fin__art">
+      <source media="(min-aspect-ratio: 1/1)" srcset="/img/fest/venue-wide-1280.webp 1280w, /img/fest/venue-wide-1920.webp 1920w" sizes="100vw">
+      <img src="/img/fest/venue-tall-720.webp" srcset="/img/fest/venue-tall-720.webp 720w, /img/fest/venue-tall-1080.webp 1080w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    </picture>
+    <footer class="fin__in close" data-up>
+      <p class="caps fin__k">The countdown begins</p>
+      <div class="fin__cd" role="timer" aria-label="Time until the celebrations begin">
+        ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, l], i) => `${i ? '<i class="fin__sep" aria-hidden="true"></i>' : ''}<div class="fin__u"><b data-cd="${k}">00</b><span class="caps">${l}</span></div>`).join('')}
+      </div>
+      ${crest('crest--close')}
+      <p class="fin__names"><span>${esc(W.couple.a)}</span><em>&amp;</em><span>${esc(W.couple.b)}</span></p>
+      <p class="fin__line">${esc(W.venue.line)}</p>
+      <p class="caps fin__fam">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families</p>
+      <p class="caps fin__date">26 – 28 February 2027 · ${esc(W.venue.name)}, ${esc(W.venue.area)}</p>
     </footer>
   </section>`;
 }
@@ -378,6 +387,24 @@ function reply() {
 $('#bar').innerHTML = bar();
 $('#p').innerHTML = intro() + celebrations() + reply();
 document.body.insertAdjacentHTML('beforeend', rail());
+
+// the countdown in the finale, to the first celebration (Goa time is in the date itself)
+(function countdown() {
+  const end = new Date(W.take1).getTime(), cells = {};
+  $$('[data-cd]').forEach((b) => { cells[b.dataset.cd] = b; });
+  const pad = (n) => String(n).padStart(2, '0');
+  const tick = () => {
+    const left = Math.max(0, end - Date.now());
+    const s = Math.floor(left / 1000);
+    cells.d.textContent = pad(Math.floor(s / 86400));
+    cells.h.textContent = pad(Math.floor(s / 3600) % 24);
+    cells.m.textContent = pad(Math.floor(s / 60) % 60);
+    cells.s.textContent = pad(s % 60);
+    if (!left) { $('.fin__k').textContent = 'The celebrations have begun'; return; }
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  };
+  tick();
+})();
 document.documentElement.classList.add(STILL ? 'still' : 'm');
 $('#bar').classList.add('bar--film'); // the page opens on the film
 // the page's gold frame: a double rule around the screen, as on a royal document
@@ -713,6 +740,8 @@ ScrollTrigger.create({
   trigger: '#celebrations', start: 'top bottom', end: 'bottom top', onUpdate: setMood, onRefresh: setMood,
   onLeave: () => $('#bar').classList.remove('bar--night'), onEnterBack: setMood,
 });
+// the header goes to its night colours over the finale's evening sky
+ScrollTrigger.create({ trigger: '#fin', start: 'top 64px', end: 'bottom top', toggleClass: { targets: '#bar', className: 'bar--night' } });
 
 // a small car drives the chosen road, airport to venue, while the map is in view
 function mapMotion() {
