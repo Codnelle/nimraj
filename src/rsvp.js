@@ -1,10 +1,22 @@
-// The reply card: validate, save to Supabase (public.rsvps), then show the thanks.
-// Without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY the card runs in preview
-// mode: it validates and seals, but nothing is saved (and the card says so).
+// The reply card: validate, save, then show the thanks. Each reply is written as a row
+// of the guest Google Sheet (VITE_RSVP_SHEET_URL: the Apps Script web app in
+// scripts/rsvp-sheet.gs) and, if it is set up, to Supabase (public.rsvps) as well.
+// With neither, the card runs in preview mode: it validates and seals, but nothing
+// is saved (and the card says so).
 
+const SHEET = import.meta.env.VITE_RSVP_SHEET_URL;
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const PREVIEW = !URL_ || !KEY;
+const SUPA = !!(URL_ && KEY);
+export const PREVIEW = !SHEET && !SUPA;
+
+// a plain-text POST, so the browser sends it without a CORS preflight; Apps Script
+// answers with JSON after a redirect, which fetch follows
+async function toSheet(row) {
+  const res = await fetch(SHEET, { method: 'POST', body: JSON.stringify(row), redirect: 'follow' });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || !out.ok) throw new Error(`sheet: ${out.error || res.status}`);
+}
 
 let client;
 async function db() {
@@ -49,8 +61,11 @@ export function initRsvp(form, { max = 10, onSealed = () => {} } = {}) {
     btnText.textContent = 'Sealing…';
     try {
       if (!PREVIEW) {
-        const { error } = await (await db()).from('rsvps').insert({ name, guests, day1, day2, food, note: note || null });
-        if (error) throw error;
+        const row = { name, guests, day1, day2, food, note: note || null };
+        await Promise.all([
+          SHEET && toSheet(row),
+          SUPA && (async () => { const { error } = await (await db()).from('rsvps').insert(row); if (error) throw error; })(),
+        ]);
       } else {
         await new Promise((r) => setTimeout(r, 400));
       }
