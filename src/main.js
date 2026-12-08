@@ -574,11 +574,13 @@ function motion() {
   const scroll = $('.roll');
   if (scroll) {
     const sheet = $('.roll__sheet', scroll), paper = $('.roll__paper', scroll), bot = $('.roll__rod--bot', scroll);
-    const utl = gsap.timeline({ scrollTrigger: { trigger: scroll, start: 'top 78%', invalidateOnRefresh: true } });
-    utl.from(scroll, { y: 60, opacity: 0, duration: 1, ease: 'power3.out' })
-      .fromTo(sheet, { yPercent: -100 }, { yPercent: 0, duration: 2.2, ease: 'power2.inOut' }, 0.5)
-      .fromTo(paper, { yPercent: 100 }, { yPercent: 0, duration: 2.2, ease: 'power2.inOut' }, 0.5)
-      .fromTo(bot, { y: () => -sheet.offsetHeight }, { y: 0, duration: 2.2, ease: 'power2.inOut' }, 0.5);
+    // the scroll unrolls as you scroll to it (and rolls back up if you go back): the
+    // paper is uncovered from the top as the bottom roller travels down
+    const utl = gsap.timeline({ scrollTrigger: { trigger: scroll, start: 'top 92%', end: 'top 12%', scrub: 0.6, invalidateOnRefresh: true } });
+    utl.fromTo(scroll, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' })
+      .fromTo(sheet, { yPercent: -100 }, { yPercent: 0, duration: 2, ease: 'none' }, 0.3)
+      .fromTo(paper, { yPercent: 100 }, { yPercent: 0, duration: 2, ease: 'none' }, 0.3)
+      .fromTo(bot, { y: () => -sheet.offsetHeight }, { y: 0, duration: 2, ease: 'none' }, 0.3);
   }
   $$('[data-up]').forEach((el) => gsap.from(el, { opacity: 0, y: 26, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   $$('.rule').forEach((r) => gsap.from($$('i', r), { scaleX: 0, duration: 1.4, ease: EXPO, scrollTrigger: { trigger: r, start: 'top 92%' } }));
