@@ -796,22 +796,17 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .reply fieldset > legend.q { margin-top: 0; }
 .reply__days { grid-template-columns: max-content; justify-content: center; justify-items: start; }
 
-/* ---------- the invitation, royal: pearls, a jharokha arch, paisleys, a mandala ---------- */
-.card--main { isolation: isolate; }
-.card--main::after, .fold__back::after { inset: 15px; border: 5px solid transparent; opacity: 1;
-  border-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='25' height='25' viewBox='0 0 25 25'><g fill='%23B3916E'><circle cx='7.5' cy='2.5' r='1.15'/><circle cx='17.5' cy='2.5' r='1.15'/><circle cx='7.5' cy='22.5' r='1.15'/><circle cx='17.5' cy='22.5' r='1.15'/><circle cx='2.5' cy='7.5' r='1.15'/><circle cx='2.5' cy='17.5' r='1.15'/><circle cx='22.5' cy='7.5' r='1.15'/><circle cx='22.5' cy='17.5' r='1.15'/><path d='M12.5 0.6000000000000001l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M12.5 20.6l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M2.5 10.6l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M22.5 10.6l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M2.5 0.6000000000000001l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M22.5 0.6000000000000001l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M2.5 20.6l1.9 1.9-1.9 1.9-1.9-1.9z'/><path d='M22.5 20.6l1.9 1.9-1.9 1.9-1.9-1.9z'/></g></svg>") 5 / 5px round; }
-.card__frame { position: absolute; left: 25px; right: 25px; top: 25px; bottom: 25px; display: flex; flex-direction: column; pointer-events: none; z-index: -1; }
-.card__arch { display: block; width: 100%; aspect-ratio: 1000 / 300; flex: none; overflow: visible; fill: none; stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round; }
-.card__arch path, .card__arch circle { vector-effect: non-scaling-stroke; }
-.card__arc { stroke-width: 0.9; }
-.card__orn { stroke-width: 0.9; }
-.card__orn circle { fill: var(--gold); stroke: none; }
-.card__win { display: block; flex: 1; border: 0.9px solid var(--gold); border-top: 0; }
-.card__mandala { position: absolute; z-index: -1; left: 50%; top: 58%; width: 86%; transform: translate(-50%, -50%); pointer-events: none;
-  fill: none; stroke: var(--gold); stroke-width: 0.7; opacity: 0.16; }
-.card__mandala circle { vector-effect: non-scaling-stroke; }
-.card__mandala circle[r='1.3'] { fill: var(--gold); stroke: none; }
-.card--main .card__names, .card--main .card__amp { text-shadow: 0 0 10px var(--card), 0 0 2px var(--card); }
+/* ---------- the invitation on royal paper ----------------------------------------
+   Aged parchment with raised gold corners (one painted sheet, laid on as a nine-slice
+   so the corners keep their shape whatever the card's height); the folded half's back
+   is the same paper, plain. */
+.card--main { --cnr: calc(var(--cw) * 0.26); isolation: isolate; background: #EAD5B0; text-shadow: 0 1px 0 rgba(255, 246, 228, 0.5); }
+.card--main::before { inset: 0; z-index: -1; border: 0 solid transparent; opacity: 1;
+  border-image: url('/img/royal/invite-paper.webp') 250 fill / var(--cnr) stretch; }
+.card--main::after, .card--main > .cc { display: none; }
+.card--main .card__req, .card--main em { color: color-mix(in srgb, var(--ink) 88%, #5A3E27); }
+.fold__back { background: url('/img/royal/invite-paper-plain.webp') center / cover, #EAD5B0; }
+.fold__back::before, .fold__back::after { display: none; }
 
 /* ---------- the weekend at a glance: a rail of icons that opens ----------------------
    A slim pill of frosted glass on the left of the celebrations with an icon for each of
