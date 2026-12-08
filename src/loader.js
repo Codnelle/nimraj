@@ -1,8 +1,7 @@
 /* ============================================================================
-   Scene 1, the slate (markup and motion live inline in index.html so they
+   The clapperboard loader (markup and motion live inline in index.html so they
    paint first). The clapper opens once and holds; once the page is ready and
-   it is fully open, it claps shut, "Action", cuts to black, and the black
-   fades to the film.
+   it is fully open, it claps shut, "Action", and the board fades to the film.
    ========================================================================== */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -18,9 +17,7 @@ export async function finishLoader(ready) {
   const lenis = window.REEL?.lenis;
   lenis?.stop();
   ld.classList.add('clap');
-  await sleep(620);
-  ld.classList.add('cut'); // cut to black
-  await sleep(380);
+  await sleep(700);
   ld.classList.add('out');
   html.classList.remove('ld-on');
   lenis?.start();
