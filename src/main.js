@@ -23,6 +23,7 @@ import { initRsvp } from './rsvp.js';
 import { jharokha, doorHead, doorFoot, toran } from './palace.js';
 import { routeMap, deckle } from './map.js';
 import { finishLoader } from './loader.js';
+import { corners as hangings } from './corners.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -252,7 +253,7 @@ function scene(it, n, then = []) {
   if (forbid || then.length) pages.push(`${forbid}${then.length ? `<div class="sc__then"><p class="caps">After</p>${hourList(then)}</div>` : ''}`);
   return `<article class="sc sc--${e.id}" id="${e.id}" data-mood="${e.id}" data-tall="${+e.stage.tall}" data-wide="${+e.stage.wide}"${it.time ? ` data-t="${it.time}"` : ''} style="--pages:${pages.length}" aria-label="${esc(e.name)}">
       <p class="vh">${esc(e.art)}</p>
-      <div class="sc__stage"><div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
+      <div class="sc__stage">${hangings(e.id)}<div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
     </article>`;
 }
 
@@ -613,6 +614,11 @@ function daysMotion() {
       if (i < pages.length - 1) tl.to(p, { opacity: 0, y: -26, duration: 0.6, ease: 'power2.in' }, i * 2 + 1.5);
     });
     tl.to({}, { duration: 0.6 }); // the last words rest before the scene moves on
+    // the hangings in the corners: the near ones drift faster than the far, for depth
+    const far = $('.cx__l--far', sc), near = $('.cx__l--near', sc);
+    const drift = { trigger: sc, start: 'top bottom', end: 'bottom top', scrub: true };
+    if (far) gsap.fromTo(far, { y: 60 }, { y: -70, ease: 'none', scrollTrigger: drift });
+    if (near) gsap.fromTo(near, { y: 150 }, { y: -190, ease: 'none', scrollTrigger: { ...drift } });
   });
   $$('.fday__head, .hrs').forEach((el) => gsap.from(el, { y: 22, opacity: 0, duration: 1.2, ease: EXPO, scrollTrigger: { trigger: el, start: 'top 86%' } }));
 }
