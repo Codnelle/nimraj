@@ -358,11 +358,16 @@ function rail() {
     const num = d.short.split(' ').pop();
     return `<li class="rail__day" data-sec="day-${d.iso}"><a href="#day-${d.iso}"><span class="rail__ic rail__num">${esc(num)}</span><span class="rail__lb">${esc(d.date)}</span></a></li>${items}`;
   }).join('');
+  const keys = W.days.flatMap((d) => d.items.filter((it) => it.event && RAIL_ICON[it.event]))
+    .map((it) => `<span class="rail__ic" data-key="${it.event}" title="${esc(it.name)}">${railIcon(it.event)}</span>`).join('');
   return `<nav class="rail" aria-label="The weekend at a glance">
-    <div class="rail__wrap"><div class="rail__panel">
-      <button class="rail__head" type="button" aria-expanded="false" aria-label="Show the whole weekend"><span class="rail__ic rail__mark" aria-hidden="true">&#10022;</span><span class="rail__lb">The weekend</span></button>
-      <ol class="rail__list">${rows}</ol>
-    </div></div>
+    <div class="rail__wrap">
+      <button class="rail__pill" type="button" aria-expanded="false" aria-label="Show the whole weekend"><span class="rail__ic rail__mark" aria-hidden="true">&#10022;</span>${keys}</button>
+      <div class="rail__panel">
+        <p class="rail__head"><span class="rail__ic rail__mark" aria-hidden="true">&#10022;</span><span class="rail__lb">The weekend</span></p>
+        <ol class="rail__list">${rows}</ol>
+      </div>
+    </div>
   </nav>`;
 }
 
@@ -743,7 +748,7 @@ function daysMotion() {
 
 // the timeline: light the part you are on, dim what is past. On a touch screen the first
 // tap opens the rail, a tap on a line goes there, and a tap anywhere else closes it.
-const RAIL = $('.rail'), RAIL_ITEMS = $$('.rail [data-sec]');
+const RAIL = $('.rail'), RAIL_ITEMS = $$('.rail__list [data-sec]'), RAIL_KEYS = $$('.rail__pill [data-key]');
 let railOn = '';
 function railMark(id) {
   if (!id || id === railOn) return;
@@ -753,15 +758,16 @@ function railMark(id) {
     li.classList.toggle('is-on', li.dataset.sec === id);
     li.classList.toggle('is-past', i < first);
   });
+  RAIL_KEYS.forEach((k) => {
+    const at = RAIL_ITEMS.findIndex((li) => li.dataset.sec === k.dataset.key);
+    k.classList.toggle('is-on', k.dataset.key === id);
+    k.classList.toggle('is-past', at < first);
+  });
 }
-const railHead = $('.rail__head', RAIL);
-const railOpen = (open) => { RAIL.classList.toggle('is-open', open); railHead.setAttribute('aria-expanded', String(open)); };
-const TOUCH = matchMedia('(hover: none)');
-railHead.addEventListener('click', () => railOpen(!RAIL.classList.contains('is-open')));
-$('.rail__list', RAIL).addEventListener('click', (e) => {
-  if (TOUCH.matches && !RAIL.classList.contains('is-open')) { e.preventDefault(); e.stopImmediatePropagation(); railOpen(true); return; }
-  if (e.target.closest('a')) railOpen(false);
-}, true);
+const railPill = $('.rail__pill', RAIL);
+const railOpen = (open) => { RAIL.classList.toggle('is-open', open); railPill.setAttribute('aria-expanded', String(open)); };
+railPill.addEventListener('click', () => railOpen(!RAIL.classList.contains('is-open')));
+$('.rail__list', RAIL).addEventListener('click', (e) => { if (e.target.closest('a')) railOpen(false); });
 document.addEventListener('click', (e) => { if (RAIL.classList.contains('is-open') && !RAIL.contains(e.target)) railOpen(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') railOpen(false); });
 
