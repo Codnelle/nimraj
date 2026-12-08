@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rajat & Nimisha · Goa, 26–27 February 2027</title>
+  <meta name="description" content="Rajat & Nimisha. Two days by the sea in Goa, 26 & 27 February 2027. Kindly reply." />
+  <meta name="theme-color" content="#173338" />
+  <meta property="og:title" content="Rajat & Nimisha · Goa, February 2027" />
+  <meta property="og:description" content="Two days by the sea. Kindly reply." />
+  <meta property="og:image" content="/img/beach/start-d.webp" />
+  <link rel="preload" as="image" fetchpriority="high" href="/img/beach/start-m.webp" media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" />
+  <link rel="preload" as="image" fetchpriority="high" href="/img/beach/start-d.webp" media="not ((max-aspect-ratio: 1/1) and (max-width: 1023px))" />
+
+  <style>
+    /* the loader: a clapperboard counts down 3, 2, 1, then claps. Inline so it is the first paint. */
+    .ld { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 18px;
+      background: radial-gradient(120% 80% at 50% 40%, #F6F1EA, #E9DECD); transition: opacity .7s ease, visibility 0s .7s; }
+    .ld.out { opacity: 0; visibility: hidden; }
+    .ld-on, .ld-on body { overflow: hidden; }
+    .no-ld .ld { display: none; }
+    .ld__board { width: min(56vw, 230px); height: auto; overflow: visible; transition: transform .7s cubic-bezier(.16,1,.3,1); }
+    .ld.out .ld__board { transform: translateY(-18px) scale(.96); }
+    .ld__stick { transform-box: view-box; transform-origin: 22px 52px; transform: rotate(-24deg); animation: ld-tease .7s ease-in-out infinite alternate; }
+    .ld.clap .ld__stick { animation: none; transform: rotate(0); transition: transform .14s cubic-bezier(.6,0,1,.6); }
+    .ld.clap .ld__shake { animation: ld-shake .32s .12s ease-out; }
+    .ld__n { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; font: italic 400 50px 'Bodoni Moda Variable', 'Bodoni 72', Didot, serif; fill: #F6F1EA; text-anchor: middle; }
+    .ld__n--3 { animation: ld-num .7s 0s both; }
+    .ld__n--2 { animation: ld-num .7s .7s both; }
+    .ld__n--1 { animation: ld-last .7s 1.4s both; }
+    .ld__sweep { transform-box: view-box; transform-origin: 110px 112px; animation: ld-spin .7s linear infinite; }
+    .ld__pop { opacity: 0; }
+    .ld.clap .ld__pop { animation: ld-pop .5s .12s ease-out both; }
+    .ld__cue { position: relative; height: 1.6em; margin: 0; font: 500 11.5px/1.6 'Bodoni Moda Variable', 'Bodoni 72', Didot, serif; letter-spacing: .32em; text-transform: uppercase; color: #7A5A3D; text-align: center; }
+    .ld__cue span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; transition: opacity .3s; }
+    .ld__cue span + span { opacity: 0; font: italic 400 22px/1 'Bodoni Moda Variable', 'Bodoni 72', Didot, serif; letter-spacing: 0; text-transform: none; color: #1E2218; top: -4px; }
+    .ld.clap .ld__cue span:first-child { opacity: 0; }
+    .ld.clap .ld__cue span + span { opacity: 1; }
+    @keyframes ld-num { 0% { opacity: 0; transform: scale(.6); } 20%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08); } }
+    @keyframes ld-last { 0% { opacity: 0; transform: scale(.6); } 20%, 100% { opacity: 1; transform: scale(1); } }
+    @keyframes ld-spin { to { transform: rotate(360deg); } }
+    @keyframes ld-tease { to { transform: rotate(-18deg); } }
+    @keyframes ld-shake { 0% { transform: translateY(0); } 30% { transform: translateY(4px); } 100% { transform: translateY(0); } }
+    @keyframes ld-pop { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -6px) scale(1.15); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ld__stick, .ld__sweep, .ld__n { animation: none !important; }
+      .ld__n--1 { opacity: 1; }
+    }
+  </style>
+  <script>
+    // the clapperboard plays once per visit; ?still (captures) skips it
+    if (/[?&]still/.test(location.search) || sessionStorage.getItem('reel-ld')) document.documentElement.classList.add('no-ld');
+    else document.documentElement.classList.add('ld-on');
+  </script>
+</head>
+<body>
+  <div class="ld" id="ld" role="status" aria-label="Loading">
+    <svg class="ld__board" viewBox="0 0 220 200" aria-hidden="true">
+      <g class="ld__shake">
+        <rect x="20" y="66" width="180" height="122" rx="9" fill="#1E2218"/>
+        <rect x="27" y="73" width="166" height="108" rx="5" fill="none" stroke="#D9B68E" stroke-opacity=".55" stroke-width=".8"/>
+        <circle cx="110" cy="112" r="28" fill="none" stroke="#D9B68E" stroke-opacity=".7" stroke-width="1"/>
+        <path d="M110 76V148M70 112H150" stroke="#D9B68E" stroke-opacity=".25" stroke-width=".7"/>
+        <path class="ld__sweep" d="M110 112V84A28 28 0 0 1 134.2 98Z" fill="#D9A1A6" fill-opacity=".28"/>
+        <text class="ld__n ld__n--3" x="110" y="129">3</text>
+        <text class="ld__n ld__n--2" x="110" y="129">2</text>
+        <text class="ld__n ld__n--1" x="110" y="129">1</text>
+        <path d="M33 152H187M80 152V178M140 152V178" stroke="#F6F1EA" stroke-opacity=".5" stroke-width=".8"/>
+        <g font-family="'Bodoni Moda Variable','Bodoni 72',Didot,serif" fill="#F6F1EA" text-anchor="middle">
+          <text x="56" y="162" font-size="6.5" letter-spacing="1.6" fill-opacity=".7">SCENE</text><text x="56" y="176" font-size="12" font-style="italic">01</text>
+          <text x="110" y="162" font-size="6.5" letter-spacing="1.6" fill-opacity=".7">TAKE</text><text x="110" y="176" font-size="12" font-style="italic">R &#9825; N</text>
+          <text x="164" y="162" font-size="6.5" letter-spacing="1.6" fill-opacity=".7">ROLL</text><text x="164" y="176" font-size="12" font-style="italic">26.02.27</text>
+        </g>
+        <clipPath id="ld-lo"><rect x="20" y="52" width="180" height="15" rx="2.5"/></clipPath>
+        <rect x="20" y="52" width="180" height="15" rx="2.5" fill="#F6F1EA"/>
+        <g clip-path="url(#ld-lo)" fill="#D9A1A6"><path d="M10.0 67l9 -15h20.0l-9 15Z"/><path d="M50.0 67l9 -15h20.0l-9 15Z"/><path d="M90.0 67l9 -15h20.0l-9 15Z"/><path d="M130.0 67l9 -15h20.0l-9 15Z"/><path d="M170.0 67l9 -15h20.0l-9 15Z"/><path d="M210.0 67l9 -15h20.0l-9 15Z"/></g>
+        <rect x="20" y="52" width="180" height="15" rx="2.5" fill="none" stroke="#1E2218" stroke-width="1.2"/>
+      </g>
+      <g class="ld__stick">
+        <clipPath id="ld-up"><rect x="20" y="36" width="180" height="15" rx="2.5"/></clipPath>
+        <rect x="20" y="36" width="180" height="15" rx="2.5" fill="#F6F1EA"/>
+        <g clip-path="url(#ld-up)" fill="#D9A1A6"><path d="M10.0 51l-9 -15h20.0l9 15Z"/><path d="M50.0 51l-9 -15h20.0l9 15Z"/><path d="M90.0 51l-9 -15h20.0l9 15Z"/><path d="M130.0 51l-9 -15h20.0l9 15Z"/><path d="M170.0 51l-9 -15h20.0l9 15Z"/><path d="M210.0 51l-9 -15h20.0l9 15Z"/></g>
+        <rect x="20" y="36" width="180" height="15" rx="2.5" fill="none" stroke="#1E2218" stroke-width="1.2"/>
+      </g>
+      <circle cx="24" cy="52" r="4.5" fill="#D9B68E" stroke="#1E2218" stroke-width="1"/>
+      <g class="ld__pop" stroke="#D9A1A6" stroke-width="2" stroke-linecap="round"><path d="M206 40l8 -6M208 50h10M205 30l4 -9"/></g>
+    </svg>
+    <p class="ld__cue"><span>Rolling</span><span>Action!</span></p>
+  </div>
+  <header class="bar" id="bar"></header>
+  <main id="p"></main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

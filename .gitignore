@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+styleframes
+.DS_Store
+motionshots
+_archive
+.claude/settings.local.json

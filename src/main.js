@@ -1,0 +1,657 @@
+/* ============================================================================
+   The Reel · "The Suite", by the sea
+   Opens on the beach: a scroll-scrubbed film glides from above the palms down
+   to an envelope sealed in peacock wax lying on the sand. At the last frame
+   the real envelope takes over, the sand gives way to paper, the seal breaks
+   and the invitation slides out. The rest is the suite laid on ivory paper
+   with room to breathe: each celebration its own card, the RSVP a reply card.
+   One crest throughout: R | N in a wreath of Goan palm fronds, antique gold.
+   ?still or reduced motion = the first frame, then the suite laid out flat.
+   ========================================================================== */
+import '@fontsource-variable/bodoni-moda/opsz.css';
+import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import './styles/site.css';
+
+import W from './content.js';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { createPlayer, cover } from './film.js';
+import { initRsvp } from './rsvp.js';
+import { jharokha, doorHead, doorFoot, toran } from './palace.js';
+import { routeMap, deckle } from './map.js';
+import { finishLoader } from './loader.js';
+import { laceUp } from './lace.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- the opening film ---------------------------------------------- */
+// Frame sequences cut by scripts/beach.mjs from the 16:9 film. The phone set is
+// a centred 9:16 crop, expressed here as a fraction of the full frame.
+const FILM = {
+  d: { dir: '/img/beach/d/', count: 91, w: 1600, h: 900, crop: { x: 0, w: 1 } },
+  m: { dir: '/img/beach/m/', count: 85, w: 720, h: 1280, crop: { x: (1 - 81 / 256) / 2, w: 81 / 256 } },
+};
+const pickFilm = () => (matchMedia('(max-aspect-ratio: 1/1)').matches && innerWidth < 1024 ? 'm' : 'd');
+// The envelope in the film's last frame, as fractions of the full 16:9 frame.
+// Measured from both cuts' full-resolution last frames (they agree on the seal).
+const ENV_SRC = { x0: 0.4495, x1: 0.5552, y0: 0.5329, y1: 0.6282, sx: 0.502, sy: 0.5888 }; // sx/sy: the seal's centre
+// Where the envelope sits on screen at the last frame, for a given viewport.
+function envOnScreen(key, W, H) {
+  const s = FILM[key];
+  const f = cover(s.w, s.h, W, H);
+  const fx = (v) => ((v - s.crop.x) / s.crop.w) * s.w * f.s + f.dx;
+  const fy = (v) => v * s.h * f.s + f.dy;
+  const x0 = fx(ENV_SRC.x0), x1 = fx(ENV_SRC.x1), y0 = fy(ENV_SRC.y0), y1 = fy(ENV_SRC.y1);
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, sx: fx(ENV_SRC.sx), sy: fy(ENV_SRC.sy), w: x1 - x0, h: y1 - y0 };
+}
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EXPO = 'expo.out';
+const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+
+/* ---------- the crest: R | N in a wreath of palm fronds ------------------- */
+function crest(cls = '') {
+  const cx = 70, cy = 64, R = 50;
+  let stems = '', leaves = '';
+  const frond = (a0, a1) => {
+    const rad = (a) => (a * Math.PI) / 180;
+    let d = '';
+    for (let k = 0; k <= 36; k++) { const a = rad(a0 + ((a1 - a0) * k) / 36); d += `${k ? 'L' : 'M'}${f([cx + R * Math.cos(a), cy + R * Math.sin(a)])}`; }
+    stems += `<path class="crest__stem" d="${d}"/>`;
+    const dir = Math.sign(a1 - a0);
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const a = rad(a0 + (a1 - a0) * (0.05 + t * 0.92));
+      const P = [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+      const T = [-Math.sin(a) * dir, Math.cos(a) * dir];
+      const N = [Math.cos(a), Math.sin(a)];
+      for (const [side, k] of [[1, 1], [-1, 0.7]]) {
+        const ang = rad(46);
+        const D = [T[0] * Math.cos(ang) + N[0] * side * Math.sin(ang), T[1] * Math.cos(ang) + N[1] * side * Math.sin(ang)];
+        const len = (16 - t * 9) * k, w = len * 0.19;
+        const tip = [P[0] + D[0] * len, P[1] + D[1] * len];
+        const m = [P[0] + D[0] * len * 0.45, P[1] + D[1] * len * 0.45];
+        const pp = [-D[1], D[0]];
+        leaves += `<path class="crest__leaf" data-o="${f(P)}" d="M${f(P)}Q${f([m[0] + pp[0] * w, m[1] + pp[1] * w])} ${f(tip)}Q${f([m[0] - pp[0] * w, m[1] - pp[1] * w])} ${f(P)}Z"/>`;
+      }
+    }
+  };
+  frond(98, 258);
+  frond(82, -78);
+  return `<svg class="crest ${cls}" viewBox="0 0 140 128" aria-hidden="true">
+    ${stems}${leaves}
+    <path class="crest__knot" d="M70 109l5 5-5 5-5-5z"/>
+    <text class="crest__l" x="57" y="77">R</text>
+    <line class="crest__bar" x1="70" y1="47" x2="70" y2="83"/>
+    <text class="crest__l" x="84" y="77">N</text>
+  </svg>`;
+}
+
+/* ---------- wax seal, in two halves so it can break ----------------------- */
+function seal(id) {
+  const pts = [];
+  for (let k = 0; k < 120; k++) {
+    const a = (k / 120) * Math.PI * 2;
+    const r = 44 * (1 + 0.03 * Math.sin(5 * a + 1.3) + 0.02 * Math.sin(9 * a + 0.4) + 0.012 * Math.sin(17 * a + 2.1));
+    pts.push(f([50 + r * Math.cos(a), 50 + r * Math.sin(a)]));
+  }
+  const mono = (dx, dy, fill) => `<g transform="translate(${dx} ${dy})" fill="${fill}"><text x="41" y="59" class="seal__l">R</text><rect x="49.6" y="40" width="0.8" height="22"/><text x="58.5" y="59" class="seal__l">N</text></g>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="${id}a" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3A7884"/><stop offset=".5" stop-color="#1F4B52"/><stop offset="1" stop-color="#0E2427"/></radialGradient>
+      <radialGradient id="${id}b" cx="60%" cy="64%" r="62%"><stop offset="0" stop-color="#245860"/><stop offset="1" stop-color="#143338"/></radialGradient>
+    </defs>
+    <path d="M${pts.join('L')}Z" fill="url(#${id}a)"/>
+    <circle cx="50" cy="50" r="30" fill="url(#${id}b)"/>
+    <circle cx="49.4" cy="49.4" r="30" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.3"/>
+    <circle cx="50.6" cy="50.6" r="30" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.3"/>
+    <g class="seal__mono">${mono(0.7, 0.8, 'rgba(0,0,0,.45)')}${mono(-0.5, -0.5, 'rgba(255,255,255,.18)')}${mono(0, 0, '#C9A877')}</g>
+  </svg>`;
+}
+
+/* ---------- cards --------------------------------------------------------- */
+const corners = '<i class="cc cc--tl"></i><i class="cc cc--tr"></i><i class="cc cc--bl"></i><i class="cc cc--br"></i>';
+const rule = (cls = '') => `<div class="rule ${cls}" aria-hidden="true"><i></i><b></b><i></i></div>`;
+
+function mainCard() {
+  return `<article class="card card--main" aria-label="The invitation">
+    ${corners}
+    ${crest('crest--main')}
+    <p class="caps card__fam">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families</p>
+    <p class="card__req">request the pleasure of your company<br>at the wedding celebrations of</p>
+    <h1 class="card__names"><span>${esc(W.couple.a)}</span><span class="card__amp">&amp;</span><span>${esc(W.couple.b)}</span></h1>
+    ${rule()}
+    <p class="card__when">Friday 26 &amp; Saturday 27 February<br>Two thousand and twenty-seven</p>
+    <p class="caps card__where">Goa · India</p>
+  </article>`;
+}
+
+function swatches(chips) {
+  return `<ul class="sw" role="list">${chips.map((c) => `<li><b class="sw__r"><i class="${c.print ? 'sw--print' : ''} ${c.metal ? 'sw--metal' : ''}" style="--c:${c.hex}"></i></b><span>${esc(c.name)}</span></li>`).join('')}</ul>`;
+}
+
+// on wide screens, two balcony windows flank each doorway, so the wall reads as a façade
+const sides = (id, scene) => ['l', 'r'].map((k) => `<div class="hall__side hall__side--${k}" aria-hidden="true">${jharokha(`s${k}-${id}`, scene)}</div>`).join('');
+
+function replyCard() {
+  const R = W.rsvp;
+  return `<div class="door deal" data-r="0">
+    ${doorHead('d-reply', 'reply')}
+    <form class="door__body reply" id="rsvp" novalidate>
+    <div class="reply__body">
+    <p class="caps">The favour of a reply is requested</p>
+    <p class="reply__by">by ${R.deadline ? esc(R.deadline) : '<em>a date to be confirmed</em>'}</p>
+    <label class="line"><span class="line__m">M</span><input name="name" autocomplete="name" aria-label="Your name" maxlength="120"></label>
+    <fieldset class="reply__days"><legend class="caps">Will attend</legend>
+      ${R.days.map((d) => `<label class="tick"><input type="checkbox" name="${d.key}"><i></i><span>${d.key === 'day1' ? 'Friday 26' : 'Saturday 27'}</span></label>`).join('')}
+    </fieldset>
+    <label class="line line--n"><input name="guests" inputmode="numeric" pattern="[0-9]*" value="1" maxlength="2" aria-label="Number attending"><span>attending, including you</span></label>
+    <fieldset class="reply__food"><legend class="caps">Dining</legend>
+      ${R.food.map((o) => `<label class="tick tick--round"><input type="radio" name="food" value="${esc(o.value)}"><i></i><span>${esc(o.label)}</span></label>`).join('')}
+    </fieldset>
+    <label class="line line--note"><input name="note" maxlength="1000" aria-label="A note for the couple" placeholder="A note for the couple"></label>
+    </div>
+    <div class="reply__done" hidden tabindex="-1">
+      <p class="caps">Received, with thanks</p>
+      <p class="reply__thanks">Thank you, <span class="reply__name"></span>.</p>
+      <p class="reply__sub">We look forward to celebrating with you by the sea.</p>
+    </div>
+    <p class="reply__err" role="alert" aria-live="assertive"></p>
+    <button class="sealbtn" type="submit"><span class="sealbtn__wax">${seal('sb')}</span><span class="caps">Seal &amp; send</span></button>
+    <p class="reply__preview" hidden>Preview: replies are not saved yet.</p>
+    </form>
+    ${doorFoot()}
+  </div>`;
+}
+
+/* ---------- page ---------------------------------------------------------- */
+function bar() {
+  return `<a class="bar__mark" href="#top" aria-label="Back to the start">R<i></i>N</a><a class="bar__rsvp caps" href="#rsvp">Reply</a>`;
+}
+
+function intro() {
+  return `<section class="intro" id="top" aria-label="The invitation">
+    <div class="intro__stage">
+      <div class="film">
+        <div class="film__lens">
+          <picture class="film__still">
+            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/beach/start-m.webp">
+            <img src="/img/beach/start-d.webp" alt="Golden hour over a quiet cove in Goa, seen from above the palms, an envelope lying on the sand" fetchpriority="high">
+          </picture>
+          <canvas class="film__canvas" aria-hidden="true"></canvas>
+          <picture class="film__hi" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/beach/end-hd-m.webp">
+            <img src="/img/beach/end-hd-d.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+          <picture class="film__plate" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/beach/plate-hd-m.webp">
+            <img src="/img/beach/plate-hd-d.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <i class="film__scrim" aria-hidden="true"></i>
+        <div class="film__title">
+          <p class="caps">The Dhiris &amp; Jadhav families</p>
+          <h1 class="film__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</h1>
+          <p class="caps">Goa · 26 &amp; 27 February 2027</p>
+        </div>
+        <p class="caps film__cue">Scroll<i></i></p>
+        <i class="film__paper" aria-hidden="true"></i>
+        <div class="mist" aria-hidden="true">
+          <i class="mist__l mist--veil"></i><i class="mist__l mist--high"></i><i class="mist__l mist--low"></i><i class="mist__l mist--left"></i><i class="mist__l mist--right"></i>
+        </div>
+      </div>
+      <div class="opener">
+        <i class="env__p env__shade" aria-hidden="true"></i>
+        <i class="env__p env__back liner" aria-hidden="true"></i>
+        <div class="opener__clip">
+          <div class="intro__card">${mainCard()}</div>
+          <div class="fold" aria-hidden="true">
+            <div class="fold__face fold__front"></div>
+            <div class="fold__face fold__back">${crest('crest--cover')}</div>
+          </div>
+        </div>
+        <i class="env__p env__pocket" aria-hidden="true"><i class="env__warm"></i></i>
+        <div class="env__p env__flap" aria-hidden="true">
+          <i class="flap__out"><i class="env__warm"></i></i><i class="flap__in liner"></i>
+          <span class="env__seal">${seal('es')}</span>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- the celebrations: one scene for each, the sky changing between ----
+   Each day opens with its date. Each celebration is a scene of its own, the
+   size of the screen, with its window and what to wear; the hours in between
+   are a quiet line of times. Behind it all, the colour of the room changes as
+   each scene comes in (cross-faded layers: opacity only). */
+const EV = Object.fromEntries(W.events.map((e) => [e.id, e]));
+const MOODS = ['shell', 'haldi', 'sangeet', 'wedding', 'sundowner'];
+
+function scene(it, n, then = []) {
+  const e = EV[it.event], w = e.wardrobe;
+  const alias = e.alias ? `<p class="sc__alias"><span class="caps">Theme of the night</span>${esc(e.alias)}</p>` : '';
+  const forbid = w.forbid ? `<p class="sc__forbid"><i style="--c:${w.forbid.hex}"></i><span><b>Kindly, no ${esc(w.forbid.name.toLowerCase())}.</b> ${esc(w.forbid.reason)}</span></p>` : '';
+  return `<article class="sc sc--${e.id}${n % 2 ? ' sc--flip' : ''}" id="${e.id}" data-mood="${e.id}"${it.time ? ` data-t="${it.time}"` : ''} aria-label="${esc(e.name)}">
+      <p class="vh">${esc(e.art)}</p>
+      <div class="sc__txt sc__glass">
+        <p class="sc__when">${it.time ? esc(it.time) : 'Time to follow'}<span class="sc__now" hidden> · happening now</span></p>
+        <h3 class="sc__name">${esc(e.name)}</h3>
+        <p class="sc__kick">${esc(e.kicker)}</p>
+        ${alias}
+        <p class="sc__venue">${e.venue ? esc(e.venue) : 'Venue to be confirmed'}</p>
+        <div class="sc__dress">
+          <p class="caps">Dress code</p>
+          <p class="sc__line">${esc(w.line)}</p>
+          ${swatches(w.chips)}
+          ${forbid}
+          <details class="sc__more"><summary>More on what to wear</summary><p>${esc(w.detail)}</p></details>
+        </div>
+        ${then.length ? `<div class="sc__then"><p class="caps">After</p>${hourList(then)}</div>` : ''}
+      </div>
+    </article>`;
+}
+
+// the hours between the celebrations: a quiet run of times
+// the hours: a quiet run of times. Before a day's first celebration they stand on
+// the paper; after one, they close that celebration's panel ("After").
+const hourList = (run) => `<ol class="hrs__list">${run.map((it) => `<li class="hrs__it${it.key ? ' hrs__it--key' : ''}"${it.time ? ` data-t="${it.time}"` : ''}>
+      <time>${it.time ? esc(it.time) : 'Time to follow'}</time><b>${esc(it.name)}</b>${it.note ? `<em>${esc(it.note)}</em>` : ''}<span class="sc__now" hidden>Happening now</span>
+    </li>`).join('')}</ol>`;
+
+function celebrations() {
+  let n = 0;
+  const day = (d) => {
+    // group the day: hours before the first celebration, then each celebration with the hours after it
+    const lead = [], evs = [];
+    d.items.forEach((it) => { if (it.event) evs.push({ it, then: [] }); else (evs.length ? evs[evs.length - 1].then : lead).push(it); });
+    const out = (lead.length ? `<div class="hrs" data-mood="shell">${hourList(lead)}</div>` : '') + evs.map((x) => scene(x.it, n++, x.then)).join('');
+    return `<div class="fday" data-iso="${d.iso}">
+        <header class="fday__head" data-mood="shell"><p class="caps">${esc(d.n)}</p><h3>${esc(d.date)}</h3><i aria-hidden="true"></i></header>
+        ${out}
+      </div>`;
+  };
+  return `<section class="hall hall--fest" id="celebrations" aria-label="The celebrations">
+    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i ? '' : ' on'}">${i ? `<img src="/img/fest/${m}-1600.webp" srcset="/img/fest/${m}-960.webp 960w, /img/fest/${m}-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 75lvh, 100vw" width="1600" height="2143" alt="" loading="lazy" decoding="async">` : ''}</i>`).join('')}</div>
+    ${toran()}
+    <header class="thead" data-mood="shell" data-up>
+      ${crest('crest--mark')}
+      <p class="caps">The celebrations</p>
+      ${rule('rule--light')}
+      <h2 class="thead__t">Two days <em>by the sea</em></h2>
+    </header>
+    ${W.days.map(day).join('')}
+  </section>`;
+}
+
+function venue() {
+  const v = W.venue, A = W.airports;
+  return `<section class="hall hall--map" id="venue" aria-label="Finding us">
+    <header class="thead" data-up>
+      <p class="caps">Finding us</p>
+      ${rule('rule--light')}
+      <h2 class="thead__t map__t">${esc(v.name)}</h2>
+      <p class="map__area">${esc(v.area)}</p>
+    </header>
+    <div class="map deal" data-r="0">
+      <div class="map__sheet" style="clip-path:${deckle()}">${routeMap(A)}</div>
+      <div class="map__info">
+        <p class="caps map__q">Flying in to</p>
+        <div class="map__pick" role="group" aria-label="Choose your airport">
+          ${A.map((a, i) => `<button type="button" class="map__btn" data-pick="${a.id}" aria-pressed="${i === 0}"><b>${esc(a.name)}</b><span class="caps">${a.code}</span></button>`).join('')}
+        </div>
+        ${A.map((a, i) => `<div class="map__leg" data-leg="${a.id}" ${i ? 'hidden' : ''}>
+          <p class="map__km"><b>${a.km}</b> km</p>
+          <p class="map__time">${esc(a.time)} by road</p>
+          <p class="map__via">${esc(a.via)}</p>
+          <a class="map__go" href="${a.directions}" target="_blank" rel="noopener">Directions from ${esc(a.name)} <span aria-hidden="true">→</span></a>
+        </div>`).join('')}
+        ${rule('rule--sm')}
+        <a class="map__open" href="${v.mapsUrl}" target="_blank" rel="noopener">Open the venue in Google Maps</a>
+        <p class="map__note">${esc(v.weather)}</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+function reply() {
+  return `<section class="hall hall--reply" aria-label="Reply">
+    <header class="thead" data-up>
+      <p class="caps">Kindly reply</p>
+      ${rule('rule--light')}
+    </header>
+    ${sides('reply', 'reply')}
+    ${replyCard()}
+  </section>
+  ${venue()}
+  <section class="table table--close" aria-label="With love">
+    <footer class="close" data-up>
+      <div class="close__win">${jharokha('w-close')}${crest('crest--close')}</div>
+      <p class="caps close__fam">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families</p>
+      <p class="close__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
+      <p class="caps">Goa · February MMXXVII</p>
+    </footer>
+  </section>`;
+}
+
+$('#bar').innerHTML = bar();
+$('#p').innerHTML = intro() + celebrations() + reply();
+laceUp($$('.sc__glass')); // each celebration's words on its lace
+document.documentElement.classList.add(STILL ? 'still' : 'm');
+$('#bar').classList.add('bar--film'); // the page opens on the film
+// the page's gold frame: a double rule around the screen, as on a royal document
+document.body.insertAdjacentHTML('beforeend', '<div class="frame" aria-hidden="true"><i class="fc fc--tl"></i><i class="fc fc--tr"></i><i class="fc fc--bl"></i><i class="fc fc--br"></i></div>');
+
+/* ---------- motion -------------------------------------------------------- */
+// One scrubbed timeline, 0 → 1 over the whole opening:
+//   0    – .40  the film: above the palms, down to the envelope on the sand
+//   .40  – .55  the camera keeps pushing in on the film's last frame
+//   .455        the page's envelope takes over from the filmed one, exactly on top
+//               of it (tilted as the camera sees it), and the photo loses its own
+//   .47  – .57  the camera cranes up until it looks straight down on the envelope,
+//               while sea mist rolls in under it and the sand becomes paper
+//   .62  – .67  the flap lifts, seal and all
+//   .67  – .73  the invitation slides out, folded in half
+//   .73  – .81  it rises, unfolds and settles; the envelope falls away
+//   .81  – 1    a held beat, then the page scrolls on as normal
+const FILM_END = 0.4;
+// The push-in continues the film's own camera move: scale grows exponentially (a
+// steady dolly) and starts at the speed the film was already moving.
+const PUSH_EASE = (t) => 0.3 * t + 0.7 * t * t;
+// each bank of mist arrives from, and leaves towards, its own side (in % of its size)
+const MIST = {
+  low: { from: { yPercent: 45 }, to: { yPercent: 40 } },
+  high: { from: { yPercent: -45 }, to: { yPercent: -40 } },
+  left: { from: { xPercent: -45 }, to: { xPercent: -45 } },
+  right: { from: { xPercent: 45 }, to: { xPercent: 45 } },
+};
+// how the camera sees the envelope on the sand: tilted back about 40°, which is
+// what turns a 3:2 envelope into the film's 2:1 shape
+const TILT = 40;
+const ENV_ASPECT = 1.5;
+const FLAP = 0.59; // the flap's tip (and the seal) as a fraction of the envelope's height
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function opening() {
+  const stage = $('.intro__stage'), lens = $('.film__lens');
+  const opener = $('.opener'), clip = $('.opener__clip'), card = $('.card--main'), fold = $('.fold');
+  const parts = $$('.env__p'), flap = $('.env__flap'), back = $('.env__back'), sealEl = $('.env__seal');
+  const canvas = $('.film__canvas');
+  const key = pickFilm();
+  const player = createPlayer(canvas, FILM[key]);
+  player.resize();
+  player.load((p, i) => { if (i === 0) canvas.classList.add('on'); });
+  // the sharp last frame and its clean plate; fetched once the film has started loading
+  setTimeout(() => $$('.film__hi img, .film__plate img').forEach((i) => (i.loading = 'eager')), 1500);
+
+  // the folded half of the invitation shows the card's own top half on its inside
+  const ghost = card.cloneNode(true);
+  ghost.classList.add('card--ghost');
+  ghost.removeAttribute('aria-label');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  $('.fold__front').append(ghost);
+
+  // everything the opening does, as plain numbers the timeline moves
+  const st = { f: 0, push: 0, glide: 0, on: 0, u: 0, warm: 1, drop: 0, flap: 0, slide: 0, lift: 0, unfold: 180, out: 0 };
+  let G = {}; // geometry, from measure()
+
+  const measure = () => {
+    player.resize();
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    const r = envOnScreen(key, vw, vh);
+    const We = Math.min(vw * 0.84, 520), He = We / ENV_ASPECT;
+    opener.style.setProperty('--ew', `${We}px`);
+    opener.style.setProperty('--eh', `${He}px`);
+    flap.style.transformOrigin = `50% ${He / 2}px`;
+    lens.style.transformOrigin = `${r.sx}px ${r.sy}px`;
+    // the invitation where it finally rests
+    card.style.transform = 'none';
+    card.classList.remove('card--folded');
+    const sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    const L = { x: cr.left - sr.left, y: cr.top - sr.top, w: cr.width, h: cr.height };
+    Object.assign(fold.style, { left: `${L.x}px`, top: `${L.y}px`, width: `${L.w}px`, height: `${L.h / 2}px` });
+    const low = vh - He / 2 - Math.max(28, vh * 0.05);
+    G = {
+      vw, vh, r, We, He, L, low,
+      zoom: Math.max(2, (1.6 * We) / r.w),
+      glide: { x: vw / 2 - r.sx, y: vh / 2 - r.sy },
+      // folded in half, the card has to fit inside the envelope
+      s0: Math.min((0.84 * We) / L.w, (1.8 * He) / L.h),
+    };
+    G.clipH = low + He / 2;
+    lastClip = lastFold = lastFlapZ = null;
+    render();
+  };
+
+  let lastClip = null, lastFold = null, lastFlapZ = null;
+  function render() {
+    const { vw, vh, r, We, He, L, s0 } = G;
+    if (!We) return;
+    // the camera on the film's last frame
+    const S = Math.pow(G.zoom, st.push), gx = G.glide.x * st.glide, gy = G.glide.y * st.glide;
+    lens.style.transform = `translate(${gx}px, ${gy}px) scale(${S})`;
+    // the envelope: from exactly where the film shows it, to flat and centred, then low
+    const film = {
+      x: r.sx + (r.cx - r.sx) * S + gx,
+      y: r.sy + (r.cy - r.sy) * S + gy,
+      s: (0.98 * r.w * S) / We, // its middle is a little narrower than its near edge
+      t: TILT,
+    };
+    const ty = lerp(vh / 2, G.low, st.drop);
+    const e = { x: lerp(film.x, vw / 2, st.u), y: lerp(film.y, ty, st.u), s: lerp(film.s, 1, st.u), t: lerp(film.t, 0, st.u) };
+    const sink = st.out * vh * 0.6;
+    // a long lens while the camera sees it low on the sand; closer once it's overhead, so the flap opens with depth
+    const base = `translate(${e.x - We / 2}px, ${e.y - He / 2 + sink}px) scale(${e.s}) perspective(${He * lerp(6.8, 2.4, st.u)}px) rotateX(${e.t}deg)`;
+    const op = st.on * (1 - st.out);
+    for (const el of parts) {
+      el.style.transform = el === flap ? `${base} translateY(${-He / 2}px) rotateX(${-st.flap}deg) translateY(${He / 2}px)` : base;
+      // the lining only once the envelope is fully there, so it never shows through the fade
+      el.style.opacity = el === back ? (st.on > 0.999 ? op : 0) : op;
+    }
+    sealEl.style.transform = `translate(-50%, -50%) rotateX(${-e.t}deg)`;
+    const fz = st.flap > 90 ? 0 : 4;
+    if (fz !== lastFlapZ) {
+      flap.style.zIndex = lastFlapZ = fz;
+      sealEl.style.visibility = fz ? 'visible' : 'hidden'; // past upright, the seal faces the sand
+    }
+    opener.style.setProperty('--warm', st.warm);
+
+    // the invitation: tucked in the envelope, slid out, then lifted into place
+    const top = G.low - He / 2;
+    const yIn = top + He * 0.95 - (s0 * L.h) / 2, yOut = top + He * 0.05 - (s0 * L.h) / 2;
+    const cy = lerp(lerp(yIn, yOut, st.slide), L.y + L.h / 2, st.lift);
+    const cs = lerp(s0, 1, st.lift);
+    const dx = (vw / 2 - (L.x + L.w / 2)) * (1 - st.lift);
+    const move = `translate(${dx}px, ${cy - (L.y + L.h / 2)}px) scale(${cs})`;
+    card.style.transform = move;
+    fold.style.transform = `${move} perspective(${L.h * 3}px) rotateX(${-st.unfold}deg)`;
+    const seen = st.flap > 0.5 ? 1 : 0;
+    card.style.opacity = fold.style.opacity = seen;
+    const folded = st.unfold > 0.5;
+    if (folded !== lastFold) {
+      card.classList.toggle('card--folded', folded);
+      fold.style.visibility = folded ? 'visible' : 'hidden';
+      lastFold = folded;
+    }
+    // inside the envelope the card is hidden below its edge; once out, it's free
+    const free = st.lift > 0;
+    if (free !== lastClip) {
+      clip.style.height = free ? '100%' : `${G.clipH}px`;
+      clip.style.zIndex = free ? 5 : 2;
+      lastClip = free;
+    }
+  }
+
+  measure();
+  ScrollTrigger.addEventListener('refreshInit', measure);
+  addEventListener('resize', () => player.resize());
+
+  const bar = $('#bar');
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    onUpdate: render,
+    scrollTrigger: {
+      trigger: '.intro', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true,
+      onUpdate: (s) => bar.classList.toggle('bar--film', s.progress < 0.555),
+    },
+  });
+
+  // the film, then the camera keeps moving in on its last frame
+  tl.to(st, { f: FILM[key].count - 1, duration: FILM_END, onUpdate: () => player.draw(st.f) }, 0)
+    .to('.film__title', { opacity: 0, y: -40, duration: 0.08 }, 0.02)
+    .to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
+    .to('.film__scrim', { opacity: 0, duration: 0.1 }, 0.04)
+    .fromTo('.film__hi', { opacity: 0 }, { opacity: 1, duration: 0.01 }, FILM_END - 0.01)
+    .to(st, { push: 1, duration: 0.15, ease: PUSH_EASE }, FILM_END)
+    .to(st, { glide: 1, duration: 0.11, ease: 'sine.inOut' }, FILM_END + 0.01)
+    // the page's envelope takes over, then the photo's own is painted out beneath it
+    .to(st, { on: 1, duration: 0.015 }, 0.455)
+    .fromTo('.film__plate', { opacity: 0 }, { opacity: 1, duration: 0.002 }, 0.47)
+    // the camera cranes up to look straight down; the sunset light leaves the paper
+    .to(st, { u: 1, duration: 0.1, ease: 'power1.inOut' }, 0.47)
+    .to(st, { warm: 0, duration: 0.09 }, 0.49)
+    // under the mist, sand becomes paper
+    .to('.film__paper', { opacity: 1, duration: 0.02 }, 0.555)
+    // the envelope opens, and the invitation comes out
+    .to(st, { drop: 1, duration: 0.035, ease: 'power1.inOut' }, 0.585)
+    .to(st, { flap: 180, duration: 0.05, ease: 'power1.inOut' }, 0.615)
+    .to(st, { slide: 1, duration: 0.06, ease: 'power1.inOut' }, 0.665)
+    .to(st, { lift: 1, duration: 0.085, ease: 'power2.inOut' }, 0.725)
+    .to(st, { unfold: 0, duration: 0.055, ease: 'power1.inOut' }, 0.745)
+    .to(st, { out: 1, duration: 0.055, ease: 'power1.in' }, 0.735)
+    .fromTo('.frame', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.79);
+  // sea mist rolls in around the envelope, and parts again over the paper
+  Object.entries(MIST).forEach(([k, m], i) => {
+    tl.fromTo(`.mist--${k}`, { ...m.from, scale: 1.25, opacity: 0 }, { xPercent: 0, yPercent: 0, scale: 1, opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.47 + i * 0.008)
+      .to(`.mist--${k}`, { ...m.to, scale: 1.3, opacity: 0, duration: 0.07, ease: 'power1.in' }, 0.575 + i * 0.006);
+  });
+  tl.fromTo('.mist--veil', { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 0.9, duration: 0.05 }, 0.5)
+    .to('.mist--veil', { scale: 1.2, opacity: 0, duration: 0.06, ease: 'power1.in' }, 0.585);
+  // once the invitation has settled, the crest's fronds grow in, leaf by leaf
+  $$('.crest--main .crest__leaf').forEach((l, i) => tl.fromTo(l, { scale: 0 }, { scale: 1, svgOrigin: l.dataset.o, duration: 0.04, ease: 'power2.out' }, 0.805 + (i % 28) * 0.004));
+  tl.fromTo('.crest--main .crest__stem', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.8);
+  tl.set({}, {}, 1); // keep the clock at exactly 0–1
+  render();
+
+  // a phone turned sideways (or a window resized across the breakpoint) needs the other cut
+  matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change', () => { if (pickFilm() !== key) location.reload(); });
+}
+
+function motion() {
+  const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), wheelMultiplier: 0.8 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.REEL = { lenis };
+
+  gsap.from($$('.film__title > *'), { opacity: 0, y: 28, duration: 1.8, ease: EXPO, stagger: 0.14, delay: 0.3 });
+  gsap.from('.film__cue', { opacity: 0, duration: 1.2, delay: 1.2 });
+  opening();
+
+  // cards are dealt onto the table
+  $$('.deal').forEach((c) => {
+    const r = +c.dataset.r || 0;
+    gsap.fromTo(c, { y: 160, rotation: r * 5, opacity: 0 }, { y: 0, rotation: r, opacity: 1, duration: 1.5, ease: EXPO, scrollTrigger: { trigger: c, start: 'top 92%' } });
+  });
+  $$('[data-up]').forEach((el) => gsap.from(el, { opacity: 0, y: 26, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+  $$('.rule').forEach((r) => gsap.from($$('i', r), { scaleX: 0, duration: 1.4, ease: EXPO, scrollTrigger: { trigger: r, start: 'top 92%' } }));
+  const close = $('.crest--close');
+  const ctl = gsap.timeline({ scrollTrigger: { trigger: close, start: 'top 85%' } });
+  $$('.crest__leaf', close).forEach((l, i) => ctl.fromTo(l, { scale: 0 }, { scale: 1, svgOrigin: l.dataset.o, duration: 0.6, ease: EXPO }, (i % 28) * 0.03));
+
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href') === '#top' ? 0 : a.getAttribute('href'), { duration: 1.8 }); }));
+}
+
+// the timeline, on the wedding days: mark what is happening now (Goa time)
+(function markNow() {
+  const now = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000); // IST, whatever the guest's zone
+  const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const day = $(`.fday[data-iso="${iso}"]`);
+  if (!day) return;
+  const mins = (t) => { const [, h, m, ap] = t.match(/(\d+):(\d+)\s*(AM|PM)/i); return ((+h % 12) + (/pm/i.test(ap) ? 12 : 0)) * 60 + +m; };
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const timed = $$('[data-t]', day).filter((li) => mins(li.dataset.t) <= cur).pop();
+  if (timed) { timed.classList.add('is-now'); $('.sc__now', timed).hidden = false; }
+})();
+
+// the map: pick an airport (a button, its road or its dot) to bring its road forward
+const MAP = { on: 'gox', p: 0 };
+function pick(id) {
+  MAP.on = id; MAP.p = 0;
+  $('.mp').dataset.on = id;
+  $$('.map__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === id)));
+  $$('.map__leg').forEach((l) => { l.hidden = l.dataset.leg !== id; });
+}
+pick('gox');
+$$('.map__btn').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick)));
+$$('.mp [data-route], .mp [data-at]').forEach((g) => {
+  const id = g.dataset.route || g.dataset.at;
+  if (id !== 'venue') g.addEventListener('click', () => pick(id));
+});
+function daysMotion() {
+  // each scene: its words come up on their panel, over the painting
+  $$('.sc').forEach((sc) => {
+    gsap.from($('.sc__glass', sc), { y: 40, opacity: 0, duration: 1.6, ease: EXPO, scrollTrigger: { trigger: sc, start: 'top 62%' } });
+    gsap.from($('.sc__txt', sc).children, { y: 26, opacity: 0, duration: 1.2, ease: EXPO, stagger: 0.07, scrollTrigger: { trigger: sc, start: 'top 70%' } });
+  });
+  $$('.fday__head, .hrs').forEach((el) => gsap.from(el, { y: 22, opacity: 0, duration: 1.2, ease: EXPO, scrollTrigger: { trigger: el, start: 'top 86%' } }));
+}
+
+// the painting behind follows whichever part has most recently crossed the middle
+// of the screen (worked out from where things are, so a jump lands on the right one)
+const MOODED = $$('#celebrations [data-mood]');
+let mood = 'shell';
+function setMood() {
+  const mid = innerHeight * 0.55;
+  let m = MOODED[0].dataset.mood;
+  for (const el of MOODED) { if (el.getBoundingClientRect().top <= mid) m = el.dataset.mood; else break; }
+  if (m === mood) return;
+  mood = m;
+  $$('.sky i').forEach((i) => i.classList.toggle('on', i.classList.contains(`sky__${m}`)));
+  $('#bar').classList.toggle('bar--night', m === 'sangeet');
+}
+ScrollTrigger.create({
+  trigger: '#celebrations', start: 'top bottom', end: 'bottom top', onUpdate: setMood, onRefresh: setMood,
+  onLeave: () => $('#bar').classList.remove('bar--night'), onEnterBack: setMood,
+});
+
+// a small car drives the chosen road, airport to venue, while the map is in view
+function mapMotion() {
+  const car = $('.mp-car');
+  let live = false;
+  ScrollTrigger.create({ trigger: '.map', start: 'top bottom', end: 'bottom top', onToggle: (st) => { live = st.isActive; car.style.opacity = live ? 1 : 0; } });
+  gsap.ticker.add((t, dt) => {
+    if (!live) return;
+    const path = $(`#mp-${MAP.on}`), len = path.getTotalLength();
+    MAP.p = (MAP.p + (dt / 1000) * (70 / len)) % 1.15; // a short rest at the venue before the next run
+    const pt = path.getPointAtLength(Math.min(1, MAP.p) * len);
+    car.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+  });
+}
+
+// the reply card: once it is saved, the seal is stamped and the card says thank you
+initRsvp($('#rsvp'), {
+  max: W.rsvp.maxGuests,
+  onSealed: () => {
+    if (!STILL) gsap.fromTo('.sealbtn__wax', { scale: 1.25, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.7, ease: EXPO });
+    ScrollTrigger.refresh();
+  },
+});
+
+document.fonts.ready.then(() => {
+  document.documentElement.classList.add('lit'); // late-needed images (the mist) may load now
+  if (!STILL) { motion(); mapMotion(); daysMotion(); }
+  // still: the film is a plain first frame; the bar turns to ink once it has passed
+  else ScrollTrigger.create({ trigger: '.film', start: 'top top', end: 'bottom 64px', toggleClass: { targets: '#bar', className: 'bar--film' } });
+  ScrollTrigger.refresh();
+  window.REEL = Object.assign(window.REEL || {}, { ready: true });
+});
+// the clapperboard claps once the type is in and the film's first frame is ready
+finishLoader(Promise.all([document.fonts.ready, $('.film img')?.decode?.().catch(() => {})]));

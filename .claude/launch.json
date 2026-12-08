@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reel",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "5177",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 5177
+    },
+    {
+      "name": "reel-build",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "4177",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 4177
+    }
+  ]
+}
