@@ -622,11 +622,16 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .sky__shell { background: var(--jali), #F6F1EA; }
 @media (prefers-reduced-motion: reduce) { .sky i, .sky img { transition: none; } .sky img { transform: none; } }
 
-/* a day */
-.fday__head { padding: 70px 24px 10px; text-align: center; color: var(--ink); }
-.fday__head .caps { color: var(--gold); }
-.fday__head h3 { margin: 8px 0 0; font: italic 400 clamp(36px, 10vw, 56px)/1.05 var(--serif); }
-.fday__head i { display: block; width: 9px; height: 9px; margin: 18px auto 0; border: 1px solid var(--gold); transform: rotate(45deg); }
+/* a day's opening, in its first celebration's sky: the section's title, the date, the morning */
+.sc--open .crest--mark { margin: 0 auto 6px; }
+.sc--open .thead__t { margin-top: 10px; }
+.sc--open .caps { color: var(--drift); }
+.fday__date { margin: 8px 0 0; font: italic 400 clamp(40px, 11vw, 76px)/1.02 var(--serif); }
+.fday__dot { display: block; width: 9px; height: 9px; margin: 18px auto 0; border: 1px solid var(--drift); transform: rotate(45deg); }
+.sc__page .hrs { width: auto; margin: 0 auto; }
+.sc__page .hrs__list { width: max-content; max-width: 100%; margin-inline: auto; }
+.sc__page .hrs__it time { color: var(--drift); }
+.sc__page .hrs__it em { color: inherit; }
 
 /* a scene: tall enough to hold each turn of words; the stage holds still meanwhile */
 .sc { height: calc(var(--pages) * 80svh + 60svh); color: var(--ink); text-align: center;
@@ -635,11 +640,9 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 /* the open sky in the painting: the upper middle, above the figures */
 .sc__gap { position: absolute; left: 50%; top: 11svh; height: 40svh; width: min(84vw, 560px); transform: translateX(-50%); display: grid; }
 .sc__page { grid-area: 1 / 1; align-self: center; position: relative; }
-/* until an event has its own scene, a soft mist behind each turn of words keeps them clear of
-   the busy painting; it belongs to the words, so it comes and goes with them */
-.sc__page::before { content: ''; position: absolute; inset: -16% -12%; z-index: -1; display: none; background: radial-gradient(closest-side, color-mix(in srgb, #FBF8F2 94%, transparent), color-mix(in srgb, #FBF8F2 82%, transparent) 66%, transparent); }
-@media (max-aspect-ratio: 1/1) { .sc[data-tall="0"] .sc__page::before { display: block; } }
-@media (min-aspect-ratio: 1/1) { .sc[data-wide="0"] .sc__page::before { display: block; } }
+/* until an event has its own scene (with open sky for the words), its earlier painting is
+   softened evenly, edge to edge, so the words read: no shape behind them */
+.sky .cx { z-index: 1; }
 
 /* the hangings in the corners, in two depths */
 .cx, .cx__l { position: absolute; inset: 0; pointer-events: none; }
@@ -679,8 +682,7 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 
 /* the night: Sangeet in shell and gold on the dark sky */
 .sc--sangeet { color: #F6F1EA; --halo: color-mix(in srgb, #16180F 80%, transparent); }
-.sc--sangeet .sc__when, .sc--sangeet .sc__alias, .sc--sangeet .sc__page > .caps, .sc--sangeet .sc__then > .caps, .sc--sangeet .sc__more summary, .sc--sangeet .hrs__it time { color: #D9B68E; }
-.sc--sangeet .sc__page::before { background: radial-gradient(closest-side, color-mix(in srgb, #16180F 90%, transparent), color-mix(in srgb, #16180F 78%, transparent) 66%, transparent); }
+.sc--sangeet .sc__when, .sc--sangeet .sc__alias, .sc--sangeet .sc__page > .caps, .sc--sangeet .sc__then > .caps, .sc--sangeet .sc__more summary, .sc--sangeet .hrs__it time { color: #F6F1EA; }
 
 /* the hours */
 .hrs { width: min(90vw, 500px); margin: 10svh auto 4svh; }
@@ -713,10 +715,7 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .is-still .sc__stage { position: static; height: auto; }
 .is-still .sc__gap { position: static; transform: none; width: min(86vw, 620px); height: auto; margin: 0 auto; gap: 8svh; }
 .is-still .sc__page { grid-area: auto; position: relative; }
-.is-still .sc__page::before { content: ''; position: absolute; inset: -12% -10%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, #FBF8F2 90%, transparent), color-mix(in srgb, #FBF8F2 72%, transparent) 62%, transparent); }
-.is-still .sc--sangeet .sc__page::before { background: radial-gradient(closest-side, color-mix(in srgb, #16180F 82%, transparent), color-mix(in srgb, #16180F 60%, transparent) 62%, transparent); }
-.is-still .sc__page::before { display: block; }
-
+.is-still 
 /* the toran */
 .toran { display: block; width: 100%; height: clamp(104px, 12vw, 134px); }
 .tr-rope { stroke: var(--gold); stroke-width: 2.2; }
@@ -728,3 +727,41 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .tr-leaf { fill: color-mix(in srgb, #7FA3A3 55%, #4E6A62); }
 .tr-vein { stroke: color-mix(in srgb, #F6F1EA 40%, #7FA3A3); stroke-width: 0.8; }
 .tr-knot { fill: var(--gold); }
+
+/* words on the paintings: solid, dark and a little heavier so they read on busy art.
+   A hair-thin edge in the sky's own colour keeps the letters crisp (no haze, no glow). */
+.sc { --ink: #1E2218; --ink-soft: #1E2218; --drift: #5A3E27; color: #1E2218;
+  text-shadow: 0 0 1px #FBF8F2, 0 0 2px color-mix(in srgb, #FBF8F2 80%, transparent); }
+.sc .caps { font-size: 13px; font-weight: 600; letter-spacing: 0.26em; }
+.sc__when { font-weight: 700; }
+.sc__venue { font-weight: 600; font-size: 14px; }
+.sc__kick, .sc__line, .sc__forbid, .sc__more, .sw span { font-weight: 500; }
+.sc .hrs__it time { font-weight: 700; }
+.sc .hrs__it b { font-weight: 600; }
+.sc--sangeet { --drift: #F6F1EA; color: #F6F1EA;
+  text-shadow: 0 0 1px #16180F, 0 0 2px #16180F, 0 0 3px #16180F, 0 0 6px color-mix(in srgb, #16180F 85%, transparent); }
+.sc--sangeet .caps, .sc--sangeet .sc__venue { font-size: 14px; }
+.sc--sangeet .sc__kick, .sc--sangeet .sc__line, .sc--sangeet .sw span, .sc--sangeet .sc__forbid { font-weight: 600; }
+.sc--sangeet .sc__now { color: #D9A1A6; }
+
+/* ---------- the reply, written on a scroll ---------------------------------- */
+.roll { position: relative; width: min(94vw, 620px); margin: 0 auto; }
+.roll__rod { position: relative; z-index: 2; display: block; width: 100%; height: auto; }
+.roll__sheet { position: relative; z-index: 1; margin: 0 7.1875%; overflow: hidden; }
+.roll__paper {
+  position: relative; container-type: inline-size; text-align: center; color: var(--ink);
+  padding: 34px calc(8% + 26px) 40px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, #7A5A3D 12%, transparent), transparent 5%, transparent 95%, color-mix(in srgb, #7A5A3D 12%, transparent)),
+    linear-gradient(color-mix(in srgb, #7A5A3D 10%, transparent), transparent 26px, transparent calc(100% - 26px), color-mix(in srgb, #7A5A3D 10%, transparent)),
+    #FBF8F2;
+}
+/* the painted borders down both sides */
+.roll__paper::before, .roll__paper::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='28'%3E%3Cg fill='none' stroke='%237A5A3D' stroke-width='1'%3E%3Cpath d='M1.5 0V28M14.5 0V28'/%3E%3Cpath d='M8 7 L12 14 L8 21 L4 14Z'/%3E%3C/g%3E%3Ccircle cx='8' cy='14' r='1.6' fill='%23D9A1A6'/%3E%3Ccircle cx='8' cy='1' r='1.2' fill='%237A5A3D'/%3E%3Ccircle cx='8' cy='27' r='1.2' fill='%237A5A3D'/%3E%3C/svg%3E") 0 0 / 16px 28px repeat-y;
+}
+.roll__paper::before { left: 12px; }
+.roll__paper::after { right: 12px; }
+.roll__paper em { color: var(--ink-soft); }
+@media (max-width: 520px) { .roll__paper { padding-inline: 34px; } .roll__paper::before { left: 8px; } .roll__paper::after { right: 8px; } }

@@ -184,6 +184,30 @@ const WEDDING = {
         ],
       },
     },
+    {
+      id: 'baarat',
+      paint: 'wedding', // shows the mandap painting until it has a painting of its own
+      art: null,
+      name: 'Baarat',
+      kicker: 'The groom arrives, with the dhol',
+      day: 2,
+      date: 'Sat 27 Feb 2027',
+      callTime: '1:00 PM',
+      venue: null,
+      wardrobe: null,
+    },
+    {
+      id: 'hightea',
+      paint: 'sundowner', // shows the sundowner painting until it has a painting of its own
+      art: null,
+      name: 'High tea',
+      kicker: 'Tea and something sweet after the vows',
+      day: 2,
+      date: 'Sat 27 Feb 2027',
+      callTime: '6:00 PM',
+      venue: null,
+      wardrobe: null,
+    },
   ],
 
   /* --------------------------------------------------------------------------
@@ -208,9 +232,9 @@ const WEDDING = {
       items: [
         { time: '8:00 AM', name: 'Breakfast' },
         { time: '12:00 PM', name: 'Lunch' },
-        { time: '1:00 PM', name: 'Baarat', key: true, note: 'The groom arrives, with the dhol' },
+        { time: '1:00 PM', name: 'Baarat', event: 'baarat', key: true },
         { time: '3:00 PM', name: 'Wedding ceremony', event: 'wedding', key: true },
-        { time: '6:00 PM', name: 'High tea' },
+        { time: '6:00 PM', name: 'High tea', event: 'hightea', key: true },
         { time: null, name: 'Sundowner', event: 'sundowner' }, // TODO: confirm when (and whether) it runs on day two
         { time: '7:30 PM', name: 'Meet & greet' },
         { time: '9:30 PM', name: 'Dinner' },

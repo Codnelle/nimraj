@@ -24,6 +24,7 @@ import { jharokha, doorHead, doorFoot, toran } from './palace.js';
 import { routeMap, deckle } from './map.js';
 import { finishLoader } from './loader.js';
 import { corners as hangings } from './corners.js';
+import { roll } from './roll.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -141,9 +142,8 @@ const sides = (id, scene) => ['l', 'r'].map((k) => `<div class="hall__side hall_
 
 function replyCard() {
   const R = W.rsvp;
-  return `<div class="door deal" data-r="0">
-    ${doorHead('d-reply', 'reply')}
-    <form class="door__body reply" id="rsvp" novalidate>
+  return roll('rl', `
+    <form class="reply" id="rsvp" novalidate>
     <div class="reply__body">
     <p class="caps">The favour of a reply is requested</p>
     <p class="reply__by">by ${R.deadline ? esc(R.deadline) : '<em>a date to be confirmed</em>'}</p>
@@ -165,9 +165,7 @@ function replyCard() {
     <p class="reply__err" role="alert" aria-live="assertive"></p>
     <button class="sealbtn" type="submit"><span class="sealbtn__wax">${seal('sb')}</span><span class="caps">Seal &amp; send</span></button>
     <p class="reply__preview" hidden>Preview: replies are not saved yet.</p>
-    </form>
-    ${doorFoot()}
-  </div>`;
+    </form>`);
 }
 
 /* ---------- page ---------------------------------------------------------- */
@@ -232,12 +230,13 @@ function intro() {
    are a quiet line of times. Behind it all, the colour of the room changes as
    each scene comes in (cross-faded layers: opacity only). */
 const EV = Object.fromEntries(W.events.map((e) => [e.id, e]));
-const MOODS = ['shell', 'haldi', 'sangeet', 'wedding', 'sundowner'];
+const MOODS = ['shell', ...W.events.map((e) => e.id)];
+const PAINT = (m) => EV[EV[m].paint || m]; // the painting a celebration shows
 
 function scene(it, n, then = []) {
-  const e = EV[it.event], w = e.wardrobe;
+  const e = EV[it.event], w = e.wardrobe, art = PAINT(e.id);
   const alias = e.alias ? `<p class="sc__alias"><span class="caps">Theme of the night</span>${esc(e.alias)}</p>` : '';
-  const forbid = w.forbid ? `<p class="sc__forbid"><i style="--c:${w.forbid.hex}"></i><span><b>Kindly, no ${esc(w.forbid.name.toLowerCase())}.</b> ${esc(w.forbid.reason)}</span></p>` : '';
+  const forbid = w && w.forbid ? `<p class="sc__forbid"><i style="--c:${w.forbid.hex}"></i><span><b>Kindly, no ${esc(w.forbid.name.toLowerCase())}.</b> ${esc(w.forbid.reason)}</span></p>` : '';
   // the words come in turns, each set in the open sky of the painting
   const pages = [
     `<p class="sc__when">${it.time ? esc(it.time) : 'Time to follow'}<span class="sc__now" hidden> · happening now</span></p>
@@ -245,15 +244,15 @@ function scene(it, n, then = []) {
         <p class="sc__kick">${esc(e.kicker)}</p>
         ${alias}
         <p class="sc__venue">${e.venue ? esc(e.venue) : 'Venue to be confirmed'}</p>`,
-    `<p class="caps">Dress code</p>
+  ];
+  if (w) pages.push(`<p class="caps">Dress code</p>
         <p class="sc__line">${esc(w.line)}</p>
         ${swatches(w.chips)}
-        <details class="sc__more"><summary>More on what to wear</summary><p>${esc(w.detail)}</p></details>`,
-  ];
+        <details class="sc__more"><summary>More on what to wear</summary><p>${esc(w.detail)}</p></details>`);
   if (forbid || then.length) pages.push(`${forbid}${then.length ? `<div class="sc__then"><p class="caps">After</p>${hourList(then)}</div>` : ''}`);
-  return `<article class="sc sc--${e.id}" id="${e.id}" data-mood="${e.id}" data-tall="${+e.stage.tall}" data-wide="${+e.stage.wide}"${it.time ? ` data-t="${it.time}"` : ''} style="--pages:${pages.length}" aria-label="${esc(e.name)}">
-      <p class="vh">${esc(e.art)}</p>
-      <div class="sc__stage">${hangings(e.id)}<div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
+  return `<article class="sc sc--${e.id}" id="${e.id}" data-mood="${e.id}" data-tall="${+art.stage.tall}" data-wide="${+art.stage.wide}"${it.time ? ` data-t="${it.time}"` : ''} style="--pages:${pages.length}" aria-label="${esc(e.name)}">
+      <p class="vh">${esc(art.art)}</p>
+      <div class="sc__stage"><div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
     </article>`;
 }
 
@@ -264,36 +263,41 @@ const hourList = (run) => `<ol class="hrs__list">${run.map((it) => `<li class="h
       <time>${it.time ? esc(it.time) : 'Time to follow'}</time><b>${esc(it.name)}</b>${it.note ? `<em>${esc(it.note)}</em>` : ''}<span class="sc__now" hidden>Happening now</span>
     </li>`).join('')}</ol>`;
 
-function sky(m) {
-  const st = EV[m].stage;
+function sky(ev) {
+  const m = EV[ev].paint || ev, st = EV[m].stage;
   const wide = st.wide ? `<source media="(min-aspect-ratio: 1/1)" srcset="/img/fest/${m}-wide-1280.webp 1280w, /img/fest/${m}-wide-1920.webp 1920w" sizes="100vw">` : '';
   const img = st.tall
     ? `<img src="/img/fest/${m}-tall-1080.webp" srcset="/img/fest/${m}-tall-720.webp 720w, /img/fest/${m}-tall-1080.webp 1080w" sizes="56lvh" width="1080" height="1920"`
     : `<img src="/img/fest/${m}-1600.webp" srcset="/img/fest/${m}-960.webp 960w, /img/fest/${m}-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 75lvh, 100vw" width="1600" height="2143"`;
-  return `<picture>${wide}${img} alt="" loading="lazy" decoding="async"></picture>`;
+  return `<picture>${wide}${img} alt="" loading="lazy" decoding="async"></picture>${hangings(m)}`;
+}
+
+// a day's opening: its date, and any hours before its first celebration, in that
+// celebration's painted sky; the first day also carries the section's title
+function dayOpening(d, first, lead, mood) {
+  const pages = [];
+  if (first) pages.push(`${crest('crest--mark')}<p class="caps">The celebrations</p>${rule('rule--light')}<h2 class="thead__t">Two days <em>by the sea</em></h2>`);
+  pages.push(`<p class="caps">${esc(d.n)}</p><h3 class="fday__date">${esc(d.date)}</h3><i class="fday__dot" aria-hidden="true"></i>`);
+  if (lead.length) pages.push(`<div class="hrs">${hourList(lead)}</div>`);
+  const e = PAINT(mood);
+  return `<header class="sc sc--open sc--${mood}" data-mood="${mood}" data-tall="${+e.stage.tall}" data-wide="${+e.stage.wide}" style="--pages:${pages.length}">
+      <div class="sc__stage"><div class="sc__gap">${pages.map((p) => `<div class="sc__page">${p}</div>`).join('')}</div></div>
+    </header>`;
 }
 
 function celebrations() {
   let n = 0;
-  const day = (d) => {
+  const day = (d, i) => {
     // group the day: hours before the first celebration, then each celebration with the hours after it
     const lead = [], evs = [];
     d.items.forEach((it) => { if (it.event) evs.push({ it, then: [] }); else (evs.length ? evs[evs.length - 1].then : lead).push(it); });
-    const out = (lead.length ? `<div class="hrs" data-mood="shell">${hourList(lead)}</div>` : '') + evs.map((x) => scene(x.it, n++, x.then)).join('');
     return `<div class="fday" data-iso="${d.iso}">
-        <header class="fday__head" data-mood="shell"><p class="caps">${esc(d.n)}</p><h3>${esc(d.date)}</h3><i aria-hidden="true"></i></header>
-        ${out}
+        ${dayOpening(d, i === 0, lead, evs[0].it.event)}
+        ${evs.map((x) => scene(x.it, n++, x.then)).join('')}
       </div>`;
   };
   return `<section class="hall hall--fest${STILL ? ' is-still' : ''}" id="celebrations" aria-label="The celebrations">
-    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i ? '' : ' on'}"${i ? ` data-tall="${+EV[m].stage.tall}" data-wide="${+EV[m].stage.wide}"` : ''}>${i ? sky(m) : ''}</i>`).join('')}</div>
-    ${toran()}
-    <header class="thead" data-mood="shell" data-up>
-      ${crest('crest--mark')}
-      <p class="caps">The celebrations</p>
-      ${rule('rule--light')}
-      <h2 class="thead__t">Two days <em>by the sea</em></h2>
-    </header>
+    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i === 1 ? ' on' : ''}">${i ? sky(m) : ''}</i>`).join('')}</div>
     ${W.days.map(day).join('')}
   </section>`;
 }
@@ -567,6 +571,15 @@ function motion() {
     const r = +c.dataset.r || 0;
     gsap.fromTo(c, { y: 160, rotation: r * 5, opacity: 0 }, { y: 0, rotation: r, opacity: 1, duration: 1.5, ease: EXPO, scrollTrigger: { trigger: c, start: 'top 92%' } });
   });
+  const scroll = $('.roll');
+  if (scroll) {
+    const sheet = $('.roll__sheet', scroll), paper = $('.roll__paper', scroll), bot = $('.roll__rod--bot', scroll);
+    const utl = gsap.timeline({ scrollTrigger: { trigger: scroll, start: 'top 78%', invalidateOnRefresh: true } });
+    utl.from(scroll, { y: 60, opacity: 0, duration: 1, ease: 'power3.out' })
+      .fromTo(sheet, { yPercent: -100 }, { yPercent: 0, duration: 2.2, ease: 'power2.inOut' }, 0.5)
+      .fromTo(paper, { yPercent: 100 }, { yPercent: 0, duration: 2.2, ease: 'power2.inOut' }, 0.5)
+      .fromTo(bot, { y: () => -sheet.offsetHeight }, { y: 0, duration: 2.2, ease: 'power2.inOut' }, 0.5);
+  }
   $$('[data-up]').forEach((el) => gsap.from(el, { opacity: 0, y: 26, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   $$('.rule').forEach((r) => gsap.from($$('i', r), { scaleX: 0, duration: 1.4, ease: EXPO, scrollTrigger: { trigger: r, start: 'top 92%' } }));
   const close = $('.crest--close');
@@ -614,13 +627,16 @@ function daysMotion() {
       if (i < pages.length - 1) tl.to(p, { opacity: 0, y: -26, duration: 0.6, ease: 'power2.in' }, i * 2 + 1.5);
     });
     tl.to({}, { duration: 0.6 }); // the last words rest before the scene moves on
-    // the hangings in the corners: the near ones drift faster than the far, for depth
-    const far = $('.cx__l--far', sc), near = $('.cx__l--near', sc);
-    const drift = { trigger: sc, start: 'top bottom', end: 'bottom top', scrub: true };
-    if (far) gsap.fromTo(far, { y: 60 }, { y: -70, ease: 'none', scrollTrigger: drift });
-    if (near) gsap.fromTo(near, { y: 150 }, { y: -190, ease: 'none', scrollTrigger: { ...drift } });
   });
-  $$('.fday__head, .hrs').forEach((el) => gsap.from(el, { y: 22, opacity: 0, duration: 1.2, ease: EXPO, scrollTrigger: { trigger: el, start: 'top 86%' } }));
+  // the hangings in the corners drift up as you go, the near ones faster than the far, for depth;
+  // each painting's run is every part that shows it (a day's opening and its celebration)
+  MOODS.slice(1).forEach((m) => {
+    const parts = $$(`#celebrations .sc[data-mood="${m}"]`);
+    if (!parts.length) return;
+    const run = { trigger: parts[0], start: 'top bottom', endTrigger: parts[parts.length - 1], end: 'bottom top', scrub: true };
+    gsap.fromTo(`.sky__${m} .cx__l--far`, { y: 0 }, { y: -60, ease: 'none', scrollTrigger: run });
+    gsap.fromTo(`.sky__${m} .cx__l--near`, { y: 0 }, { y: -170, ease: 'none', scrollTrigger: { ...run } });
+  });
 }
 
 // the painting behind follows whichever part has most recently crossed the middle
