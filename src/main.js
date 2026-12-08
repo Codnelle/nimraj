@@ -330,7 +330,7 @@ function celebrations() {
       </div>`;
   };
   return `<section class="hall hall--fest${STILL ? ' is-still' : ''}" id="celebrations" aria-label="The celebrations">
-    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i === 1 ? ' on' : ''}">${i ? sky(m) : ''}</i>`).join('')}</div>
+    <div class="sky" aria-hidden="true">${MOODS.map((m, i) => `<i class="sky__${m}${i === 0 ? ' on' : ''}">${i ? sky(m) : ''}</i>`).join('')}</div>
     ${W.days.map(day).join('')}
   </section>`;
 }
@@ -349,6 +349,7 @@ function rail() {
   return `<nav class="rail" aria-label="The weekend at a glance">
     <button class="rail__now" type="button" aria-expanded="false"><span class="rail__now-d"></span><b class="rail__now-t"></b><i aria-hidden="true"></i></button>
     <i class="rail__hit" aria-hidden="true"></i><p class="rail__here" aria-hidden="true"></p>
+    <p class="caps rail__h">The weekend</p>
     <ol class="rail__list">${rows}</ol>
   </nav>`;
 }
@@ -415,7 +416,7 @@ function reply() {
 
 $('#bar').innerHTML = bar();
 $('#p').innerHTML = intro() + celebrations() + reply();
-document.body.insertAdjacentHTML('beforeend', rail());
+$('#celebrations').insertAdjacentHTML('afterbegin', rail());
 
 // the countdown in the finale, to the first celebration (Goa time is in the date itself)
 (function countdown() {
@@ -619,7 +620,8 @@ function opening() {
     .to(st, { out: 1, duration: 0.055, ease: 'power1.in' }, 0.735)
     .fromTo('.frame', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.79)
     // sky lanterns begin to rise behind the invitation
-    .fromTo('.lanterns', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.77);
+    .fromTo('.lanterns', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.77)
+    .to('.lanterns', { opacity: 0, duration: 0.035 }, 0.955);
   ScrollTrigger.create({ trigger: '.intro', start: 'top top', end: 'bottom top', onUpdate: (s) => $('.lanterns').classList.toggle('is-on', s.progress > 0.72 && s.progress < 0.999), onLeave: () => $('.lanterns').classList.remove('is-on') });
   // sea mist rolls in around the envelope, and parts again over the paper
   Object.entries(MIST).forEach(([k, m], i) => {
@@ -629,7 +631,8 @@ function opening() {
   tl.fromTo('.mist--veil', { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 0.9, duration: 0.05 }, 0.5)
     .to('.mist--veil', { scale: 1.2, opacity: 0, duration: 0.06, ease: 'power1.in' }, 0.585);
   // once the invitation has settled, the crest's fronds grow in, leaf by leaf
-  $$('.crest--main .crest__leaf').forEach((l, i) => tl.fromTo(l, { scale: 0 }, { scale: 1, svgOrigin: l.dataset.o, duration: 0.04, ease: 'power2.out' }, 0.805 + (i % 28) * 0.004));
+  // faded in place: a scale from a computed origin landed the leaves off the card while it was still folded
+  $$('.crest--main .crest__leaf').forEach((l, i) => tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.04, ease: 'power2.out' }, 0.805 + (i % 28) * 0.004));
   tl.fromTo('.crest--main .crest__stem', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.8);
   tl.set({}, {}, 1); // keep the clock at exactly 0–1
   render();
@@ -760,10 +763,11 @@ const MOODED = $$('#celebrations [data-mood]');
 let mood = 'shell';
 function setMood() {
   const mid = innerHeight * 0.55;
-  let cur = MOODED[0];
+  // until the first day has crossed the middle, the room is still the invitation's paper
+  let cur = null;
   for (const el of MOODED) { if (el.getBoundingClientRect().top <= mid) cur = el; else break; }
-  railMark(cur.id);
-  const m = cur.dataset.mood;
+  railMark((cur || MOODED[0]).id);
+  const m = cur ? cur.dataset.mood : 'shell';
   if (m === mood) return;
   mood = m;
   $$('.sky i').forEach((i) => i.classList.toggle('on', i.classList.contains(`sky__${m}`)));
