@@ -765,3 +765,10 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .roll__paper::after { right: 12px; }
 .roll__paper em { color: var(--ink-soft); }
 @media (max-width: 520px) { .roll__paper { padding-inline: 34px; } .roll__paper::before { left: 8px; } .roll__paper::after { right: 8px; } }
+/* the old Sangeet painting is all lights behind the words: dim it right down
+   (a night scene, so it reads as darkness, not fog) until its new scene is painted */
+.sky__sangeet img { filter: brightness(0.38) saturate(0.85); }
+/* the close carries straight on from Finding us: the same sea-blue wall, no seam */
+.table--close { background: var(--jali), color-mix(in srgb, #23697C 16%, #F6F1EA); padding-top: 40px; }
+.table--close .close { margin-top: 0; }
+.hall--map { padding-bottom: 40px; }
