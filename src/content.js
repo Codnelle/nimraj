@@ -186,8 +186,8 @@ const WEDDING = {
     },
     {
       id: 'baarat',
-      paint: 'wedding', // shows the mandap painting until it has a painting of its own
-      art: null,
+      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/baarat-tall-*, baarat-wide-*)
+      art: 'A painted Baarat on the beach under a carved palace arch hung with marigolds: the groom on a white horse beneath a gold umbrella, dhol drummers in front and family dancing around him in saffron, coral and teal',
       name: 'Baarat',
       kicker: 'The groom arrives, with the dhol',
       day: 2,
@@ -198,8 +198,8 @@ const WEDDING = {
     },
     {
       id: 'hightea',
-      paint: 'sundowner', // shows the sundowner painting until it has a painting of its own
-      art: null,
+      stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/hightea-tall-*, hightea-wide-*)
+      art: 'A painted high tea on a garden lawn by the sea at golden hour, under a carved arch hung with jasmine and roses: tiered stands of pastel sweets, brass chai kettles and porcelain cups, guests in soft pastels',
       name: 'High tea',
       kicker: 'Tea and something sweet after the vows',
       day: 2,
