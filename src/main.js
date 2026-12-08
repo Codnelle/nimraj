@@ -335,22 +335,34 @@ function celebrations() {
   </section>`;
 }
 
-// the weekend at a glance, down the left: each hour points at the part of the page it
-// is shown in (a day's opening, or the celebration it follows)
+// the weekend at a glance: a slim rail of icons down the left that opens into the whole
+// weekend (on hover, or a tap on phones). Each hour points at the part of the page it is
+// shown in (a day's opening, or the celebration it follows).
+const RAIL_ICON = {
+  haldi: '<path d="M4 12h16"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M10 9c0-1.6 2-1.6 2-3.2"/><path d="M14 9c0-1.2 1.5-1.2 1.5-2.4"/>',
+  sangeet: '<path d="M6 5h12l-6 7z"/><path d="M12 12v7"/><path d="M8.5 19h7"/><path d="M14.5 3.5 13 7"/>',
+  baarat: '<path d="M5 9c0-1.7 3.1-3 7-3s7 1.3 7 3v6c0 1.7-3.1 3-7 3s-7-1.3-7-3z"/><path d="M5 9c0 1.7 3.1 3 7 3s7-1.3 7-3"/><path d="m8 12.5 8 4"/><path d="m16 12.5-8 4"/>',
+  wedding: '<circle cx="9" cy="14.5" r="4.5"/><circle cx="15" cy="14.5" r="4.5"/><path d="m10.5 6 1.5-2.5L13.5 6 12 8z"/>',
+  hightea: '<path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M4 21h14"/><path d="M9 3c0 1.4 1.4 1.4 1.4 2.8"/><path d="M12.5 3c0 1.4 1.4 1.4 1.4 2.8"/>',
+  out: '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M4 13h16"/>',
+};
+const railIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${RAIL_ICON[k]}</svg>`;
 function rail() {
   const rows = W.days.map((d) => {
     let sec = `day-${d.iso}`;
     const items = d.items.map((it) => {
       if (it.event) sec = it.event;
-      return `<li class="rail__it${it.event ? ' rail__it--key' : ''}" data-sec="${sec}"><a href="#${sec}"><time>${it.time ? esc(it.time) : 'TBC'}</time><span>${esc(it.name)}</span></a></li>`;
+      const k = it.event && RAIL_ICON[it.event] ? it.event : /check-?out/i.test(it.name) ? 'out' : '';
+      return `<li class="rail__it${k ? ' rail__it--key' : ''}" data-sec="${sec}"><a href="#${sec}"><span class="rail__ic">${k ? railIcon(k) : '<i class="rail__dot"></i>'}</span><span class="rail__lb">${esc(it.name)}</span><time>${it.time ? esc(it.time) : 'TBC'}</time></a></li>`;
     }).join('');
-    return `<li class="rail__day" data-sec="day-${d.iso}" data-short="${esc(d.short)}"><a href="#day-${d.iso}"><span class="rail__dn">${esc(d.n)} · </span>${esc(d.short)}</a></li>${items}`;
+    const num = d.short.split(' ').pop();
+    return `<li class="rail__day" data-sec="day-${d.iso}"><a href="#day-${d.iso}"><span class="rail__ic rail__num">${esc(num)}</span><span class="rail__lb">${esc(d.date)}</span></a></li>${items}`;
   }).join('');
   return `<nav class="rail" aria-label="The weekend at a glance">
-    <button class="rail__now" type="button" aria-expanded="false"><span class="rail__now-d"></span><b class="rail__now-t"></b><i aria-hidden="true"></i></button>
-    <i class="rail__hit" aria-hidden="true"></i><p class="rail__here" aria-hidden="true"></p>
-    <p class="caps rail__h">The weekend</p>
-    <ol class="rail__list">${rows}</ol>
+    <div class="rail__wrap"><div class="rail__panel">
+      <button class="rail__head" type="button" aria-expanded="false" aria-label="Show the whole weekend"><span class="rail__ic rail__mark" aria-hidden="true">&#10022;</span><span class="rail__lb">The weekend</span></button>
+      <ol class="rail__list">${rows}</ol>
+    </div></div>
   </nav>`;
 }
 
@@ -729,8 +741,8 @@ function daysMotion() {
   });
 }
 
-// the timeline: light the part you are on, dim what is past; on phones its tag shows
-// where you are and opens the whole list
+// the timeline: light the part you are on, dim what is past. On a touch screen the first
+// tap opens the rail, a tap on a line goes there, and a tap anywhere else closes it.
 const RAIL = $('.rail'), RAIL_ITEMS = $$('.rail [data-sec]');
 let railOn = '';
 function railMark(id) {
@@ -741,21 +753,17 @@ function railMark(id) {
     li.classList.toggle('is-on', li.dataset.sec === id);
     li.classList.toggle('is-past', i < first);
   });
-  const it = RAIL_ITEMS.find((li) => li.dataset.sec === id && li.classList.contains('rail__it')) || RAIL_ITEMS[first];
-  let dayLi = RAIL_ITEMS[first];
-  for (let i = first; i >= 0; i--) if (RAIL_ITEMS[i].classList.contains('rail__day')) { dayLi = RAIL_ITEMS[i]; break; }
-  $('.rail__now-d', RAIL).textContent = dayLi.dataset.short;
-  $('.rail__now-t', RAIL).textContent = it.classList.contains('rail__it') ? `${$('time', it).textContent}  ${$('span', it).textContent}` : 'The day ahead';
-  $('.rail__here', RAIL).innerHTML = `${esc(dayLi.dataset.short)} · ${it.classList.contains('rail__it') ? `${esc($('time', it).textContent)}&ensp;<b>${esc($('span', it).textContent)}</b>` : '<b>The day ahead</b>'}`;
 }
-const railBtn = $('.rail__now', RAIL);
-const railOpen = (open) => { RAIL.classList.toggle('is-open', open); railBtn.setAttribute('aria-expanded', String(open)); };
-railBtn.addEventListener('click', () => railOpen(!RAIL.classList.contains('is-open')));
-$$('.rail a', RAIL).forEach((a) => a.addEventListener('click', () => railOpen(false)));
-ScrollTrigger.create({
-  trigger: '#celebrations', start: 'top 45%', end: 'bottom 55%',
-  onToggle: (st) => { RAIL.classList.toggle('is-live', st.isActive); if (!st.isActive) railOpen(false); },
-});
+const railHead = $('.rail__head', RAIL);
+const railOpen = (open) => { RAIL.classList.toggle('is-open', open); railHead.setAttribute('aria-expanded', String(open)); };
+const TOUCH = matchMedia('(hover: none)');
+railHead.addEventListener('click', () => railOpen(!RAIL.classList.contains('is-open')));
+$('.rail__list', RAIL).addEventListener('click', (e) => {
+  if (TOUCH.matches && !RAIL.classList.contains('is-open')) { e.preventDefault(); e.stopImmediatePropagation(); railOpen(true); return; }
+  if (e.target.closest('a')) railOpen(false);
+}, true);
+document.addEventListener('click', (e) => { if (RAIL.classList.contains('is-open') && !RAIL.contains(e.target)) railOpen(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') railOpen(false); });
 
 // the painting behind follows whichever part has most recently crossed the middle
 // of the screen (worked out from where things are, so a jump lands on the right one)

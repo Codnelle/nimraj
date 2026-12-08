@@ -798,86 +798,77 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .reply fieldset > legend.q { margin-top: 0; }
 .reply__days { grid-template-columns: max-content; justify-content: center; justify-items: start; }
 
-/* ---------- the weekend at a glance: a timeline down the left -------------------
-   Every day and hour of the weekend; the part you are on is lit, what is past is
-   dimmed, and any line takes you there. Shown only while the celebrations are on
-   screen. On narrower screens it folds into a small tag at the foot of the screen. */
-.rail { position: fixed; z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; color: #1E2218; }
-.rail.is-live { opacity: 1; pointer-events: auto; }
-.rail__list { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; }
-.rail__list::before { content: ''; position: absolute; left: 3.5px; top: 10px; bottom: 10px; width: 1px; background: currentColor; opacity: 0.28; }
-.rail a { color: inherit; text-decoration: none; }
-.rail__day { margin: 16px 0 6px; }
-.rail__day:first-child { margin-top: 0; }
-.rail__day a { font: 600 11px/1.2 var(--serif); letter-spacing: 0.22em; text-transform: uppercase; color: var(--drift); }
-.rail__it a { position: relative; display: grid; grid-template-columns: 64px 1fr; column-gap: 8px; align-items: baseline; padding: 3px 0;
-  font: 400 15px/1.3 var(--read); opacity: 0.7; transition: opacity 0.4s ease; }
-.rail__it time { font: 600 10.5px/1.4 var(--serif); letter-spacing: 0.06em; white-space: nowrap; }
-.rail__it--key span { font: italic 400 16px/1.25 var(--serif); }
-.rail__it a::before { content: ''; position: absolute; left: -18px; top: 9px; width: 8px; height: 8px; border-radius: 50%;
-  border: 1px solid currentColor; background: #FBF8F2; box-sizing: border-box; transition: transform 0.4s ease; }
-.rail__it.is-past a { opacity: 0.45; }
-.rail__it.is-past a::before { background: currentColor; }
-.rail__it.is-on a { opacity: 1; font-weight: 600; }
-.rail__it.is-on a::before { background: currentColor; transform: scale(1.35); }
-.rail__it a:hover, .rail__it a:focus-visible { opacity: 1; }
-.rail__now { display: none; }
-
-/* on wide screens: a slim pane of frosted glass down the left edge, over the paintings.
-   The painting shows through, softened, so the horizontal lines of the timeline read on
-   any scene; its right edge melts away rather than ending in a hard box. It travels
-   with the celebrations (sticky) and takes no room from them. */
-.rail__here, .rail__hit, .rail__h { display: none; }
-.hall--fest > .rail { position: fixed; z-index: 40; }
-@media (min-width: 1200px) {
-  .hall--fest > .rail { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center;
-    width: 236px; height: 100vh; margin: 0 0 -100vh; padding: 0 40px 0 30px; box-sizing: border-box;
-    opacity: 1; pointer-events: auto; transform: none; left: auto; color: #1E2218; background: none;
-    /* no backing: a soft shadow of light around each letter keeps it clear of the painting */
-    text-shadow: 0 0 2px #FBF8F2, 0 0 6px #FBF8F2, 0 0 12px color-mix(in srgb, #FBF8F2 85%, transparent), 0 0 22px color-mix(in srgb, #FBF8F2 60%, transparent);
-    transition: color 1.2s ease; }
-  .rail__h { display: block; margin: 0 0 18px; font-size: 10.5px; letter-spacing: 0.3em; color: #5A3E27; font-weight: 700; }
-  .rail__list { padding-left: 16px; }
-  .rail__list::before { left: 3.5px; top: 8px; bottom: 8px; opacity: 0.55; }
-  .rail__day { margin: 14px 0 4px; }
-  .rail__day:first-child { margin-top: 0; }
-  .rail__day a { font-size: 10.5px; letter-spacing: 0.2em; color: #5A3E27; font-weight: 700; }
-  .rail__dn { display: none; }
-  .rail__it a { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 8px; padding: 2px 0; opacity: 1; }
-  .rail__it a::before { left: -16px; top: 8px; }
-  .rail__it time { display: none; font-size: 10px; letter-spacing: 0.04em; white-space: nowrap; }
-  .rail__it.is-on time, .rail__list:hover .rail__it time { display: inline; }
-  .rail__it span { font-size: 14.5px; line-height: 1.3; font-weight: 500; white-space: nowrap; }
-  .rail__it--key span { font-size: 16px; font-weight: 500; }
-  .rail__it.is-past a { opacity: 0.75; }
-  .rail__it.is-on a { opacity: 1; }
-  .rail__it.is-on span { font-weight: 700; }
-  .rail__it.is-on a::before { background: var(--drift); border-color: var(--drift); box-shadow: 0 0 0 3px color-mix(in srgb, #D9B68E 40%, transparent); }
-  .rail__it.is-on time { color: var(--drift); }
-  .rail__it a:hover span { text-decoration: underline; text-decoration-color: color-mix(in srgb, #D9B68E 80%, transparent); text-underline-offset: 3px; }
-  .hall--fest > .rail.rail--night { color: #F6F1EA; text-shadow: 0 0 2px #16180F, 0 0 6px #16180F, 0 0 12px color-mix(in srgb, #16180F 85%, transparent), 0 0 22px color-mix(in srgb, #16180F 60%, transparent); }
-  .rail--night .rail__h, .rail--night .rail__day a { color: #D9B68E; }
-  .rail--night .rail__it a::before { background: #16180F; }
-  .rail--night .rail__it.is-past a::before { background: currentColor; }
-  .rail--night .rail__it.is-on a::before { background: #D9B68E; border-color: #D9B68E; }
-  .rail--night .rail__it.is-on time { color: #D9B68E; }
+/* ---------- the weekend at a glance: a rail of icons that opens ----------------------
+   A slim rounded rail on the left of the celebrations: an icon for each celebration, a
+   fine line of dots for meals and the like, the date for each day. Resting on it (or a
+   tap on phones) opens it out to the whole weekend with names and times; where you are
+   is the dark pill. It travels with the section (sticky) and opens by clip only. */
+.hall--fest > .rail { position: sticky; top: 0; z-index: 5; display: block; width: 0; height: 100svh; margin: 0 0 -100svh;
+  pointer-events: none; }
+.rail__wrap { --c: 56px; position: absolute; left: 22px; top: 50%; transform: translateY(-50%);
+  filter: drop-shadow(0 0 0.7px color-mix(in srgb, #B8916A 90%, transparent)) drop-shadow(0 14px 22px color-mix(in srgb, #16180F 22%, transparent)); }
+.rail__panel { width: 296px; padding: 6px 0 10px; pointer-events: auto; color: #1E2218; background: #FBF8F2;
+  clip-path: inset(0 calc(100% - var(--c)) 0 0 round 28px); transition: clip-path 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.rail.is-open .rail__panel { clip-path: inset(0 0 0 0 round 24px); }
+@media (hover: hover) { .rail__panel:hover, .rail__panel:focus-within { clip-path: inset(0 0 0 0 round 24px); } }
+.rail__head, .rail__list a { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--c) 1fr auto; align-items: center;
+  width: 100%; color: inherit; text-decoration: none; }
+.rail__head { height: 54px; margin-bottom: 4px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit;
+  border-bottom: 1px solid color-mix(in srgb, #D9B68E 45%, transparent); }
+.rail__list { list-style: none; margin: 0; padding: 0; }
+.rail__ic { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto; border-radius: 50%;
+  transition: background-color 0.35s ease, color 0.35s ease; }
+.rail__ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.rail__mark { font-size: 18px; color: #1E2218; }
+.rail__lb { min-width: 0; white-space: nowrap; opacity: 0; transition: opacity 0.2s ease; font: 400 15px/1.2 var(--read); }
+.rail__head .rail__lb { font: 600 17px/1 var(--serif); }
+.rail__list time { opacity: 0; padding: 0 18px 0 10px; white-space: nowrap; transition: opacity 0.2s ease;
+  font: 600 10.5px/1 var(--serif); letter-spacing: 0.06em; color: var(--drift); }
+.rail.is-open :is(.rail__lb, time) { opacity: 1; transition-delay: 0.12s; }
+@media (hover: hover) { .rail__panel:is(:hover, :focus-within) :is(.rail__lb, time) { opacity: 1; transition-delay: 0.12s; } }
+/* days */
+.rail__day { margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, #D9B68E 35%, transparent); }
+.rail__day:first-child { margin-top: 0; padding-top: 2px; border-top: 0; }
+.rail__day a { height: 28px; }
+.rail__num { height: 24px; font: 700 11px/1 var(--serif); letter-spacing: 0.08em; color: var(--drift); }
+.rail__day .rail__lb { font: 700 10.5px/1 var(--serif); letter-spacing: 0.2em; text-transform: uppercase; color: var(--drift); }
+/* celebrations */
+.rail__it--key a { height: 44px; }
+.rail__it--key .rail__lb { font: italic 400 17px/1.2 var(--serif); }
+/* meals and the like: a fine line of dots */
+.rail__it:not(.rail__it--key) a { height: 24px; }
+.rail__it:not(.rail__it--key) .rail__ic { height: 24px; border-radius: 0;
+  background: linear-gradient(color-mix(in srgb, #1E2218 22%, transparent), color-mix(in srgb, #1E2218 22%, transparent)) center / 1px 100% no-repeat; }
+.rail__dot { width: 5px; height: 5px; border-radius: 50%; background: #1E2218; opacity: 0.5; transition: transform 0.3s ease, opacity 0.3s ease; }
+.rail__it:not(.rail__it--key) .rail__lb { font-size: 14px; color: color-mix(in srgb, #1E2218 80%, transparent); }
+/* hover, where you are, what is past */
+.rail__list a::before { content: ''; position: absolute; inset: 2px 8px; z-index: -1; border-radius: 22px; background: #1E2218; opacity: 0;
+  transition: opacity 0.3s ease; }
+.rail__list a:hover::before { opacity: 0.06; }
+.rail__it--key.is-on .rail__ic { background: #1E2218; color: #F6F1EA; }
+.rail__it.is-on .rail__dot { opacity: 1; background: var(--drift); transform: scale(1.5); }
+.rail__it.is-on .rail__lb { font-weight: 600; }
+.rail__day.is-on .rail__num { color: #1E2218; }
+.rail__it.is-past :is(.rail__ic, .rail__lb) { opacity: 0.5; }
+.rail__it.is-past.is-on :is(.rail__ic, .rail__lb) { opacity: 1; }
+.rail.is-open .rail__it--key.is-on a::before { opacity: 1; }
+.rail.is-open .rail__it--key.is-on :is(.rail__lb) { color: #F6F1EA; }
+.rail.is-open .rail__it--key.is-on time { color: #D9B68E; }
+@media (hover: hover) {
+  .rail__panel:is(:hover, :focus-within) .rail__it--key.is-on a::before { opacity: 1; }
+  .rail__panel:is(:hover, :focus-within) .rail__it--key.is-on .rail__lb { color: #F6F1EA; }
+  .rail__panel:is(:hover, :focus-within) .rail__it--key.is-on time { color: #D9B68E; }
 }
-@media (max-width: 1199px) {
-  .rail { left: 50%; bottom: 16px; transform: translateX(-50%); }
-  .rail__now { display: inline-flex; align-items: baseline; gap: 10px; padding: 10px 18px; white-space: nowrap; cursor: pointer;
-    background: #FBF8F2; color: #1E2218; border: 1px solid var(--gold); border-radius: 999px;
-    box-shadow: 0 6px 18px -8px color-mix(in srgb, #16180F 45%, transparent); font: 400 15px/1.2 var(--read); }
-  .rail__now-d { font: 600 11px/1 var(--serif); letter-spacing: 0.2em; text-transform: uppercase; color: var(--drift); }
-  .rail__now-t { font-weight: 600; white-space: pre; }
-  .rail__now i { width: 7px; height: 7px; border: solid var(--drift); border-width: 1px 1px 0 0; transform: translateY(1px) rotate(-45deg); }
-  .rail.is-open .rail__now i { transform: translateY(-3px) rotate(135deg); }
-  .rail__list { display: none; }
-  .rail.is-open .rail__list { display: block; position: fixed; left: 50%; bottom: 66px; transform: translateX(-50%);
-    width: min(88vw, 360px); max-height: 68svh; overflow: auto; padding: 20px 20px 20px 38px;
-    background: #FBF8F2; border: 1px solid var(--gold); border-radius: 16px; box-shadow: 0 16px 40px -16px color-mix(in srgb, #16180F 50%, transparent); }
-  .rail.is-open .rail__list::before { left: 23.5px; top: 30px; bottom: 30px; }
+@media (max-width: 599px) {
+  .rail__wrap { --c: 46px; left: 8px; }
+  .rail__panel { width: min(286px, calc(100vw - 24px)); }
+  .rail__ic { width: 34px; height: 34px; }
+  .rail__ic svg { width: 18px; height: 18px; }
+  .rail__head { height: 46px; }
+  .rail__it--key a { height: 38px; }
+  .rail__it:not(.rail__it--key) a { height: 20px; }
+  .rail__it:not(.rail__it--key) .rail__ic { height: 20px; }
 }
-
 
 /* ---------- the finale: a countdown over the venue at dusk ---------------------------
    A painting of the resort at Ashvem as the sun goes, the time left until the Haldi,
