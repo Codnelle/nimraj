@@ -25,6 +25,8 @@ import { routeMap, deckle } from './map.js';
 import { finishLoader } from './loader.js';
 import { corners as hangings } from './corners.js';
 import { roll } from './roll.js';
+// where the site lives (/ in dev, /nimraj/ on GitHub Pages); public files are under it
+const BASE = import.meta.env.BASE_URL;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,8 +34,8 @@ gsap.registerPlugin(ScrollTrigger);
 // Frame sequences cut by scripts/beach.mjs from the 16:9 film. The phone set is
 // a centred 9:16 crop, expressed here as a fraction of the full frame.
 const FILM = {
-  d: { dir: '/img/beach/d/', count: 91, w: 1600, h: 900, crop: { x: 0, w: 1 } },
-  m: { dir: '/img/beach/m/', count: 85, w: 720, h: 1280, crop: { x: (1 - 81 / 256) / 2, w: 81 / 256 } },
+  d: { dir: `${BASE}img/beach/d/`, count: 91, w: 1600, h: 900, crop: { x: 0, w: 1 } },
+  m: { dir: `${BASE}img/beach/m/`, count: 85, w: 720, h: 1280, crop: { x: (1 - 81 / 256) / 2, w: 81 / 256 } },
 };
 const pickFilm = () => (matchMedia('(max-aspect-ratio: 1/1)').matches && innerWidth < 1024 ? 'm' : 'd');
 // The envelope in the film's last frame, as fractions of the full 16:9 frame.
@@ -207,17 +209,17 @@ function intro() {
       <div class="film">
         <div class="film__lens">
           <picture class="film__still">
-            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/beach/start-m.webp">
-            <img src="/img/beach/start-d.webp" alt="Golden hour over a quiet cove in Goa, seen from above the palms, an envelope lying on the sand" fetchpriority="high">
+            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/start-m.webp">
+            <img src="${BASE}img/beach/start-d.webp" alt="Golden hour over a quiet cove in Goa, seen from above the palms, an envelope lying on the sand" fetchpriority="high">
           </picture>
           <canvas class="film__canvas" aria-hidden="true"></canvas>
           <picture class="film__hi" aria-hidden="true">
-            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/beach/end-hd-m.webp">
-            <img src="/img/beach/end-hd-d.webp" alt="" loading="lazy" decoding="async">
+            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/end-hd-m.webp">
+            <img src="${BASE}img/beach/end-hd-d.webp" alt="" loading="lazy" decoding="async">
           </picture>
           <picture class="film__plate" aria-hidden="true">
-            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/beach/plate-hd-m.webp">
-            <img src="/img/beach/plate-hd-d.webp" alt="" loading="lazy" decoding="async">
+            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/plate-hd-m.webp">
+            <img src="${BASE}img/beach/plate-hd-d.webp" alt="" loading="lazy" decoding="async">
           </picture>
         </div>
         <i class="film__scrim" aria-hidden="true"></i>
@@ -294,10 +296,10 @@ const hourList = (run) => `<ol class="hrs__list">${run.map((it) => `<li class="h
 
 function sky(ev) {
   const m = EV[ev].paint || ev, st = EV[m].stage;
-  const wide = st.wide ? `<source media="(min-aspect-ratio: 1/1)" srcset="/img/fest/${m}-wide-1280.webp 1280w, /img/fest/${m}-wide-1920.webp 1920w" sizes="100vw">` : '';
+  const wide = st.wide ? `<source media="(min-aspect-ratio: 1/1)" srcset="${BASE}img/fest/${m}-wide-1280.webp 1280w, ${BASE}img/fest/${m}-wide-1920.webp 1920w" sizes="100vw">` : '';
   const img = st.tall
-    ? `<img src="/img/fest/${m}-tall-1080.webp" srcset="/img/fest/${m}-tall-720.webp 720w, /img/fest/${m}-tall-1080.webp 1080w" sizes="56lvh" width="1080" height="1920"`
-    : `<img src="/img/fest/${m}-1600.webp" srcset="/img/fest/${m}-960.webp 960w, /img/fest/${m}-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 75lvh, 100vw" width="1600" height="2143"`;
+    ? `<img src="${BASE}img/fest/${m}-tall-1080.webp" srcset="${BASE}img/fest/${m}-tall-720.webp 720w, ${BASE}img/fest/${m}-tall-1080.webp 1080w" sizes="56lvh" width="1080" height="1920"`
+    : `<img src="${BASE}img/fest/${m}-1600.webp" srcset="${BASE}img/fest/${m}-960.webp 960w, ${BASE}img/fest/${m}-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 75lvh, 100vw" width="1600" height="2143"`;
   return `<picture>${wide}${img} alt="" loading="lazy" decoding="async"></picture>${hangings(m)}`;
 }
 
@@ -416,8 +418,8 @@ function reply() {
   ${venue()}
   <section class="fin" id="fin" aria-label="With love">
     <picture class="fin__art">
-      <source media="(min-aspect-ratio: 1/1)" srcset="/img/fest/venue-wide-1280.webp 1280w, /img/fest/venue-wide-1920.webp 1920w" sizes="100vw">
-      <img src="/img/fest/venue-tall-720.webp" srcset="/img/fest/venue-tall-720.webp 720w, /img/fest/venue-tall-1080.webp 1080w" sizes="100vw" alt="" loading="lazy" decoding="async">
+      <source media="(min-aspect-ratio: 1/1)" srcset="${BASE}img/fest/venue-wide-1280.webp 1280w, ${BASE}img/fest/venue-wide-1920.webp 1920w" sizes="100vw">
+      <img src="${BASE}img/fest/venue-tall-720.webp" srcset="${BASE}img/fest/venue-tall-720.webp 720w, ${BASE}img/fest/venue-tall-1080.webp 1080w" sizes="100vw" alt="" loading="lazy" decoding="async">
     </picture>
     <footer class="fin__in close" data-up>
       <p class="caps fin__k">The countdown begins</p>
@@ -834,5 +836,5 @@ document.fonts.ready.then(() => {
   ScrollTrigger.refresh();
   window.REEL = Object.assign(window.REEL || {}, { ready: true });
 });
-// the clapperboard claps once the type is in and the film's first frame is ready
+// the loader leaves once the type is in and the film's first frame is ready
 finishLoader(Promise.all([document.fonts.ready, $('.film img')?.decode?.().catch(() => {})]));
