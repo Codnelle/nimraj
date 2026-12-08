@@ -316,10 +316,11 @@ function rail() {
       if (it.event) sec = it.event;
       return `<li class="rail__it${it.event ? ' rail__it--key' : ''}" data-sec="${sec}"><a href="#${sec}"><time>${it.time ? esc(it.time) : 'TBC'}</time><span>${esc(it.name)}</span></a></li>`;
     }).join('');
-    return `<li class="rail__day" data-sec="day-${d.iso}" data-short="${esc(d.short)}"><a href="#day-${d.iso}">${esc(d.n)} · ${esc(d.short)}</a></li>${items}`;
+    return `<li class="rail__day" data-sec="day-${d.iso}" data-short="${esc(d.short)}"><a href="#day-${d.iso}"><span class="rail__dn">${esc(d.n)} · </span>${esc(d.short)}</a></li>${items}`;
   }).join('');
   return `<nav class="rail" aria-label="The weekend at a glance">
     <button class="rail__now" type="button" aria-expanded="false"><span class="rail__now-d"></span><b class="rail__now-t"></b><i aria-hidden="true"></i></button>
+    <i class="rail__hit" aria-hidden="true"></i><p class="rail__here" aria-hidden="true"></p>
     <ol class="rail__list">${rows}</ol>
   </nav>`;
 }
@@ -681,6 +682,7 @@ function railMark(id) {
   for (let i = first; i >= 0; i--) if (RAIL_ITEMS[i].classList.contains('rail__day')) { dayLi = RAIL_ITEMS[i]; break; }
   $('.rail__now-d', RAIL).textContent = dayLi.dataset.short;
   $('.rail__now-t', RAIL).textContent = it.classList.contains('rail__it') ? `${$('time', it).textContent}  ${$('span', it).textContent}` : 'The day ahead';
+  $('.rail__here', RAIL).innerHTML = `${esc(dayLi.dataset.short)} · ${it.classList.contains('rail__it') ? `${esc($('time', it).textContent)}&ensp;<b>${esc($('span', it).textContent)}</b>` : '<b>The day ahead</b>'}`;
 }
 const railBtn = $('.rail__now', RAIL);
 const railOpen = (open) => { RAIL.classList.toggle('is-open', open); railBtn.setAttribute('aria-expanded', String(open)); };

@@ -823,13 +823,48 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
 .rail__it a:hover, .rail__it a:focus-visible { opacity: 1; }
 .rail__now { display: none; }
 
+/* on wide screens: a slim paper bar down the left edge, inside the gold frame. A tick for
+   every hour, the hour you are at written along the bar; resting on the bar slides it open
+   to show the whole weekend. */
+.rail__here { display: none; }
 @media (min-width: 1200px) {
-  .rail { left: 36px; top: 50%; transform: translateY(-50%); width: 210px;
-    text-shadow: 0 0 1px #FBF8F2, 0 0 2px color-mix(in srgb, #FBF8F2 80%, transparent); }
-  .rail--night { color: #F6F1EA; text-shadow: 0 0 1px #16180F, 0 0 2px #16180F, 0 0 4px color-mix(in srgb, #16180F 80%, transparent); }
-  .rail--night .rail__day a { color: #D9B68E; }
-  .rail--night .rail__it a::before { background: #16180F; }
-  .rail--night .rail__it.is-on a::before, .rail--night .rail__it.is-past a::before { background: currentColor; }
+  .rail { left: 10px; top: 10px; bottom: 10px; width: 280px; pointer-events: none; }
+  .rail.is-live { pointer-events: none; }
+  .rail::before { content: ''; position: absolute; inset: 0; background: #FBF8F2; border-right: 1px solid var(--gold);
+    transform: scaleX(calc(46 / 280)); transform-origin: left center; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+    box-shadow: 1px 0 0 color-mix(in srgb, #16180F 6%, transparent); }
+  .rail.is-live .rail__list, .rail.is-live .rail__hit { pointer-events: auto; }
+  .rail__hit { position: absolute; left: 0; top: 0; bottom: 0; width: 46px; }
+  .rail:hover::before, .rail:focus-within::before { transform: scaleX(1); }
+  .rail__here { display: block; position: absolute; left: 10px; top: 50%; margin: 0; white-space: nowrap;
+    writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg);
+    font: 600 10.5px/1 var(--serif); letter-spacing: 0.22em; text-transform: uppercase; color: var(--drift); transition: opacity 0.3s ease; }
+  .rail__here b { font: italic 600 14px/1 var(--serif); letter-spacing: 0.02em; text-transform: none; color: #1E2218; }
+  .rail:hover .rail__here, .rail:focus-within .rail__here { opacity: 0; }
+  .rail__list { position: absolute; left: 0; top: 50%; transform: translateY(-50%); padding: 0; width: 280px; }
+  .rail__list::before { left: 36px; top: 0; bottom: 0; width: 1px; opacity: 0.3; }
+  .rail__day { margin: 14px 0 2px; }
+  .rail__day:first-child { margin-top: 0; }
+  .rail__day a { display: block; padding-left: 54px; font-size: 10.5px; letter-spacing: 0.24em; height: 16px; }
+  .rail__it a { display: flex; align-items: center; gap: 10px; height: 21px; padding: 0 0 0 54px; opacity: 1; }
+  .rail__it a::before { left: 30px; top: 50%; width: 6px; height: 1px; margin-top: -0.5px; border: 0; border-radius: 0;
+    background: currentColor; opacity: 0.45; transform-origin: right center; transition: transform 0.4s ease, opacity 0.4s ease; }
+  .rail__it--key a::before { opacity: 0.75; }
+  .rail__it.is-past a::before { opacity: 0.9; }
+  .rail__it.is-on a::before { opacity: 1; height: 2px; margin-top: -1px; transform: scaleX(2.2); background: var(--drift); }
+  .rail__day a, .rail__it time, .rail__it span { opacity: 0; transition: opacity 0.3s ease; }
+  .rail:hover .rail__day a, .rail:hover .rail__it time, .rail:hover .rail__it span,
+  .rail:focus-within .rail__day a, .rail:focus-within .rail__it time, .rail:focus-within .rail__it span { opacity: 1; transition-delay: 0.12s; }
+  .rail:hover .rail__it.is-past span, .rail:focus-within .rail__it.is-past span { opacity: 0.55; }
+  .rail__it time { font-size: 10.5px; min-width: 58px; }
+  .rail__it span { font-size: 15px; white-space: nowrap; }
+  .rail__it--key span { font-size: 17px; }
+  .rail__it.is-on a { font-weight: 600; }
+  .rail--night { color: #F6F1EA; }
+  .rail--night::before { background: #16180F; }
+  .rail--night .rail__here, .rail--night .rail__day a { color: #D9B68E; }
+  .rail--night .rail__here b { color: #F6F1EA; }
+  .rail--night .rail__it.is-on a::before { background: #D9B68E; }
 }
 @media (max-width: 1199px) {
   .rail { left: 50%; bottom: 16px; transform: translateX(-50%); }
@@ -845,17 +880,4 @@ legend { width: 100%; margin-bottom: 10px; padding: 0; text-align: center; }
     width: min(88vw, 360px); max-height: 68svh; overflow: auto; padding: 20px 20px 20px 38px;
     background: #FBF8F2; border: 1px solid var(--gold); border-radius: 16px; box-shadow: 0 16px 40px -16px color-mix(in srgb, #16180F 50%, transparent); }
   .rail.is-open .rail__list::before { left: 23.5px; top: 30px; bottom: 30px; }
-}
-/* on wide screens the timeline is a small paper programme card at the left, like the phone list */
-@media (min-width: 1200px) {
-  .rail { left: 32px; width: 244px; text-shadow: none; color: #1E2218; }
-  .rail .rail__list { padding: 20px 18px 20px 36px; background: #FBF8F2; border: 1px solid var(--gold); border-radius: 16px;
-    box-shadow: 0 18px 40px -18px color-mix(in srgb, #16180F 55%, transparent); }
-  .rail .rail__list::before { left: 21.5px; top: 30px; bottom: 30px; }
-  .rail--night, .rail--night .rail__day a { color: inherit; text-shadow: none; }
-  .rail--night { color: #1E2218; }
-  .rail--night .rail__day a { color: var(--drift); }
-  .rail--night .rail__it a::before { background: #FBF8F2; }
-  .rail--night .rail__it.is-on a::before, .rail--night .rail__it.is-past a::before { background: currentColor; }
-  .rail__it a { font-size: 15px; }
 }
