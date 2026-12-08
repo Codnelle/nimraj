@@ -120,9 +120,37 @@ function seal(id) {
 const corners = '<i class="cc cc--tl"></i><i class="cc cc--tr"></i><i class="cc cc--bl"></i><i class="cc cc--br"></i>';
 const rule = (cls = '') => `<div class="rule ${cls}" aria-hidden="true"><i></i><b></b><i></i></div>`;
 
+// the invitation as a royal Indian card: a jharokha arch inside a border of pearls, a
+// paisley in each spandrel, a small lamp hung from the arch, a faint mandala behind the names
+function cardFrame() {
+  const buta = '<path d="M50 98C22 98 6 76 12 52 18 30 44 26 52 10c3-6 8-8 14-6-6 2-8 8-4 16 18 16 32 42 22 62-6 11-20 16-34 16z"/>'
+    + '<path d="M50 88c-17 0-27-13-23-28 4-13 19-16 25-28 11 11 20 27 14 41-3 9-9 15-16 15z" stroke-width=".8"/>'
+    + '<circle cx="49" cy="67" r="4.5"/><path d="M49 55v-5M49 79v5M37 67h-5M61 67h5" stroke-width=".8"/>';
+  const vine = '<path d="M150 36c34-22 72-6 100-20 24-12 40-2 50 6"/><path d="M300 22c6 8 2 18-8 16-6-2-4-10 2-9"/>'
+    + '<path d="M196 30c-2-12 6-20 14-20-2 10-6 16-14 20zM236 22c2-10 10-14 18-12-4 8-10 12-18 12z"/>'
+    + '<path d="M40 22c10 8 26 10 40 4"/><circle cx="30" cy="20" r="5"/><circle cx="18" cy="36" r="3"/><circle cx="40" cy="40" r="2.4"/>';
+  const half = `<g transform="translate(44 22) rotate(28 50 50) scale(1.22)">${buta}</g>${vine}`;
+  return `<span class="card__frame" aria-hidden="true">
+      <svg class="card__arch" viewBox="0 0 1000 300" preserveAspectRatio="none">
+        <path class="card__arc" d="M0 300C0 130 360 150 500 0 640 150 1000 130 1000 300"/>
+        <g class="card__orn">${half}<g transform="translate(1000 0) scale(-1 1)">${half}</g>
+          <path d="M500 0v26"/><path d="M500 26c9 9 9 20 0 26-9-6-9-17 0-26z"/><circle cx="500" cy="60" r="3.2"/></g>
+      </svg><i class="card__win"></i>
+    </span>`;
+}
+function mandala() {
+  const petal = (n, r, len, w, rot = 0) => Array.from({ length: n }, (_, i) =>
+    `<path d="M0 ${-r}C${w} ${-r - len * 0.35} ${w * 0.55} ${-r - len * 0.8} 0 ${-r - len}C${-w * 0.55} ${-r - len * 0.8} ${-w} ${-r - len * 0.35} 0 ${-r}z" transform="rotate(${((360 / n) * i + rot).toFixed(3)})"/>`).join('');
+  const dots = (n, r) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return `<circle cx="${(r * Math.cos(a)).toFixed(2)}" cy="${(r * Math.sin(a)).toFixed(2)}" r="1.3"/>`; }).join('');
+  return `<svg class="card__mandala" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="6"/>${petal(8, 6, 14, 6)}<circle r="22"/>${petal(16, 22, 18, 5, 11.25)}<circle r="41"/>${dots(48, 46)}
+      ${petal(24, 51, 22, 5)}<circle r="74"/>${petal(32, 74, 16, 4, 5.625)}<circle r="91"/>${dots(64, 96)}
+    </svg>`;
+}
+
 function mainCard() {
   return `<article class="card card--main" aria-label="The invitation">
-    ${corners}
+    ${corners}${cardFrame()}${mandala()}
     ${crest('crest--main')}
     <p class="caps card__fam">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families</p>
     <p class="card__req">request the pleasure of your company<br>at the wedding celebrations of</p>
