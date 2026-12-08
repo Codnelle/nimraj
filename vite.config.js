@@ -2,7 +2,10 @@ import { defineConfig } from 'vite';
 
 // Preload the four Latin faces the page sets in, so they arrive before anything else
 // is fetched (the opening waits for them before it starts).
+// GitHub Pages serves the site from /nimraj/; the build is told so with --base
+let base = '/';
 const preloadFonts = {
+  configResolved(c) { base = c.base; },
   name: 'preload-fonts',
   transformIndexHtml: {
     order: 'post',
@@ -10,7 +13,7 @@ const preloadFonts = {
       if (!ctx.bundle) return html;
       return Object.keys(ctx.bundle)
         .filter((f) => /(bodoni-moda|newsreader)-latin-opsz-(normal|italic)-.*\.woff2$/.test(f))
-        .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' }));
+        .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `${ctx.server ? '/' : base}${f}`, crossorigin: '' }, injectTo: 'head' }));
     },
   },
 };
